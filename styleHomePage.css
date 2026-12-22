@@ -1,0 +1,89 @@
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  background-color: rgba(10, 7, 67, 1);
+  font-family: "Press Start 2P", system-ui; /*When styling use this font*/
+  gap: 16px;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+}
+h1 {
+  color: rgb(246, 184, 30);
+  text-shadow:
+    4px 4px 0px #d32f2f,
+    -2px -2px 0px #000000;
+  letter-spacing: 3px;
+}
+
+#logo {
+  width: 100px;
+}
+
+p,
+#h2bestscore {
+  margin-bottom: 50px;
+}
+
+h2 {
+  margin: -30px auto 5px auto;
+  color: rgb(246, 184, 30);
+  font-size: 28px;
+  font-weight: lighter;
+  text-transform: uppercase;
+}
+
+/*Styles the desktop keyboard control instructions ("Use ↑ ↓ ← → to play")*/
+#computer {
+  margin-bottom: 35px;
+  color: rgb(246, 184, 30); /*Retro Pac-Man yellow*/
+  font-size: 20px;
+  font-weight: lighter;
+  text-transform: uppercase;
+  text-shadow: 1px 1 px 0 rgba(239, 0, 0, 1);
+}
+/* Hides touch-screen swipe instructions on desktop screens by default*/
+#mobile {
+  display: none;
+}
+
+kbd {
+  font-size: 25px;
+  padding: 5px;
+}
+
+#play {
+  position: absolute;
+  margin-top: 20px;
+  padding: 15px 25px;
+  color: rgba(10, 7, 67, 1);
+  font-family: "Press Start 2P", system-ui;
+  font-size: 30px;
+  background-color: rgb(246, 184, 30);
+  border: 5px solid rgba(239, 0, 0, 1);
+  z-index: 100;
+  cursor: pointer;
+}
+
+#play:hover,
+.hover-text:focus-visible {
+  background: red;
+  transform: translateY(-5px);
+  animation-fill-mode: forwards;
+}
+
+/*Individual grid cell dimensions for the game(reference)*/
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  width: 560px;
+  height: 560px;
+  margin-bottom: 80px;
+}
+/*Indiviaul grid cell dimentions(reference)*/
+.grid div {
+  width: 32px;
+  height: 32px;
+}

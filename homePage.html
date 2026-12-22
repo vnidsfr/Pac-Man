@@ -3,9 +3,45 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Istok+Web:ital,wght@0,400;0,700;1,400;1,700&family=Press+Start+2P&family=Roboto:ital,wght@0,100..900;1,100..900&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styleHomePage.css" />
     <title>Pac-Man</title>
   </head>
   <body>
     <h1>Pac-Man</h1>
+    <img
+      src="medias/icons8-pacman-48.png"
+      alt="Pacman icon"
+      width="48"
+      height="48"
+      id="logo"
+    />
+    <!--Controls for computer-->
+    <p id="computer">
+      Use <kbd>&uarr;</kbd>
+      <!-- Up -->
+      <kbd>&darr;</kbd>
+      <!-- Down -->
+      <kbd>&larr;</kbd>
+      <!-- Left -->
+      <kbd>&rarr;</kbd>
+      <!-- Left -->
+      to play
+    </p>
+
+    <!--Controls for mobile-->
+    ``
+    <p id="mobile">Swipe up, down, left and right to move Pac-Man</p>
+    <div class="grid"></div>
+
+    <h2 id="h2bestscore">Your best score: <span id="bestScore">0</span></h2>
+
+    <button id="play">Start</button>
+    <script src="homePage.js"></script>
   </body>
 </html>
