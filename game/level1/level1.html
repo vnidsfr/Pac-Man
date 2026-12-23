@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Istok+Web:ital,wght@0,400;0,700;1,400;1,700&family=Press+Start+2P&family=Roboto:ital,wght@0,100..900;1,100..900&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- liga o arquivo de estilo da fase 1 -->
+    <link rel="stylesheet" href="level1.css" />
+    <!-- nome que aparece na aba do navegador -->
+    <title>Level1</title>
+  </head>
+  <!-- corpo: o que aparece na tela -->
+  <body>
+    <!-- cabeçalho: título, pontos e vidas -->
+    <header>
+      <h1>Pac-Man</h1>
+      <p>Pontos: <span id="score">0</span></p>
+      <p>Vidas: <span id="lives">3</span></p>
+    </header>
+    <!-- tabuleiro do jogo: começa vazio, o JavaScript cria os quadrados aqui dentro -->
+    <div id="board"></div>
+    <!-- liga o JavaScript (fica no final para o tabuleiro já existir) -->
+    <script src="../board.js"></script>
+    <script src="level1.js"></script>
+  </body>
+</html>

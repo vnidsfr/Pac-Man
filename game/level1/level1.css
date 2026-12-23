@@ -1,0 +1,91 @@
+:root {
+  /*legenda de cores: para mudar uma cor no jogo todo, mude só aqui*/
+  --cor-fundo: rgba(10, 7, 67, 1);      /*azul escuro: fundo da página*/
+  --cor-parede: rgb(41, 41, 171);       /*azul: paredes*/
+  --cor-destaque: rgb(246, 184, 30);    /*amarelo: textos, bolinhas e pacman*/
+  --cor-sombra: #d32f2f;                /*vermelho: sombra do título*/
+
+  /*tamanho de cada quadrado. min() usa o menor dos três valores:
+    30px = tamanho máximo, no computador (esse é o tamanho definido para os quadrados do tabuleiro)
+    100vw / 19 = largura da tela dividida pelas 19 colunas
+    (100dvh - 120px) / 20 = altura da tela, menos o cabeçalho, dividida pelas 20 linhas
+    usando essa variável, o tabuleiro sempre cabe na tela, mesmo em celulares com tela pequena. */
+    /*@vini, replica na tela index?*/ 
+    --quadrado: min(30px, calc(100vw / 19), calc((100dvh - 120px) / 20));
+}
+
+body {
+  /*tela toda escura, com a mesma fonte da tela inicial*/
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--cor-fundo);
+  color: var(--cor-destaque);
+  font-family: "Press Start 2P", system-ui;
+}
+header {
+  /*título em uma linha, pontos e vidas lado a lado embaixo*/
+  /*mesma largura do tabuleiro, com pontos e vidas nas pontas*/
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  /*largura igual à do tabuleiro: 19 quadrados*/
+  width: calc(19 * var(--quadrado));
+  /*respiro nas laterais, para o texto não encostar na borda*/
+  padding: 0 8px;
+  /*faz o respiro contar dentro da largura, sem aumentar o cabeçalho*/
+  box-sizing: border-box;
+  margin: 0 auto;
+  font-size: 14px;
+}
+header h1 {
+  /*ocupa a linha inteira*/
+  width: 100%;
+  margin: 16px 0 0;
+  text-align: center;
+  text-shadow: 4px 4px 0 var(--cor-sombra);
+}
+#board {
+  /*tabuleiro: grade com 19 colunas do tamanho de --quadrado, centralizada*/
+  grid-template-columns: repeat(19, var(--quadrado));
+  display: grid;
+  justify-content: center;
+}
+#board div {
+  /*todos os quadrados dentro do tabuleiro têm a altura igual à largura (--quadrado)*/
+  height: var(--quadrado);
+}
+.dot {
+  /*pai do "dot" define como posicionar o filho*/
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.dot::after {
+  /* aqui: como a bolinha é */
+  content: "";
+  /*a bolinha ocupa 20% do quadrado, e diminui junto com ele*/
+  width: calc(var(--quadrado) * 0.2);
+  height: calc(var(--quadrado) * 0.2);
+  background-color: var(--cor-destaque);
+  border-radius: 50%;
+}
+.wall {
+  /*parede: quadrado pintado de azul atualmente. podemos adicionar alguma imagem texturizada*/
+  background-color: var(--cor-parede);
+}
+
+.pacman {
+  /*pai do pacman define como posicionar o filho*/
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.pacman::after {
+  /* aqui: como a pacman é */
+  content: "";
+  /*o pacman ocupa 75% do quadrado, e diminui junto com ele*/
+  width: calc(var(--quadrado) * 0.75);
+  height: calc(var(--quadrado) * 0.75);
+  background-color: var(--cor-destaque);
+  border-radius: 50%;
+}

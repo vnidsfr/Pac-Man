@@ -8,6 +8,6 @@ startBtn.addEventListener("click", () => {
   startSound.play();
 
   setTimeout(() => {
-    window.location.href = "./game/level1.html";
+    window.location.href = "./game/level1/level1.html";
   }, 2980);
 });
