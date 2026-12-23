@@ -1,5 +1,5 @@
 :root {
-  /*legenda de cores: para mudar uma cor no level todo, mude só aqui*/
+  /*legenda de cores: para mudar uma cor em todas as fases, mude só aqui*/
   --cor-fundo: rgba(10, 7, 67, 1); /*azul escuro: fundo da página*/
   --cor-parede: rgb(41, 41, 171); /*azul: paredes*/
   --cor-destaque: rgb(246, 184, 30); /*amarelo: textos, bolinhas e pacman*/
@@ -81,6 +81,7 @@ header h1 {
   border-radius: 50%;
 }
 
+/* animação da fruta: some na metade do tempo e volta, fazendo piscar */
 @keyframes piscar {
   50% {
     opacity: 0;
