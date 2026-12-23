@@ -1,0 +1,108 @@
+/*
+  MOVIMENTO DOS FANTASMAS (serve para todas as fases, se for ter mais de uma no futuro)
+
+  direcoes: quanto somar na linha e na coluna para andar um quadrado.
+  A linha 0 é a mais alta, então diminuir a linha faz o fantasma subir.
+  contrarias: o caminho de volta de cada direção, usado para os fantasmas não darem meia-volta.
+*/
+const direcoes = {
+  cima: { linha: -1, coluna: 0 },
+  baixo: { linha: 1, coluna: 0 },
+  esquerda: { linha: 0, coluna: -1 },
+  direita: { linha: 0, coluna: 1 },
+};
+
+const contrarias = {
+  cima: "baixo",
+  baixo: "cima",
+  esquerda: "direita",
+  direita: "esquerda",
+};
+
+/*
+  Anda um quadrado na direção pedida, se o destino não for parede:
+  calcula a nova linha e coluna, desliza a peça até lá e guarda a nova posição.
+  Ex: moverFantasma("pinky", "cima") 
+*/
+function moverFantasma(nomeFantasma, direcao) {
+  const board = document.getElementById("board");
+  const ghost = posicoes[nomeFantasma];
+  const novaColuna = ghost.coluna + direcoes[direcao].coluna;
+  const novaLinha = ghost.linha + direcoes[direcao].linha;
+  if (grade[novaLinha][novaColuna] !== "X") {
+    colocarPeca(pecas[nomeFantasma], novaLinha, novaColuna);
+    posicoes[nomeFantasma].coluna = novaColuna;
+    posicoes[nomeFantasma].linha = novaLinha;
+  }
+}
+
+/*
+  Escolhe para onde o fantasma vai de forma automática:
+  1. separa as direções livres (sem parede);
+  2. tira o caminho de volta, para ele não ficar indo e voltando;
+  3. sorteia uma das que sobraram, anota em ultimaDirecao e anda.
+*/
+function moverAleatorio(nomeFantasma) {
+  const nomes = ["cima", "baixo", "esquerda", "direita"];
+  const ghost = posicoes[nomeFantasma];
+  const livres = nomes.filter((d) => {
+    if (
+      grade[ghost.linha + direcoes[d].linha][
+        ghost.coluna + direcoes[d].coluna
+      ] !== "X"
+    ) {
+      return true;
+    }
+  });
+  const opcoes = livres.filter((d) => d !== contrarias[ghost.ultimaDirecao]);
+  const sorteio = Math.floor(Math.random() * opcoes.length);
+  const direcao = opcoes[sorteio];
+  ghost.ultimaDirecao = direcao;
+  moverFantasma(nomeFantasma, direcao);
+}
+
+/*
+  Faz os quatro fantasmas andarem sozinhos.
+  velocidade: tempo de cada passo em milissegundos (menor = mais rápido).
+  O deslize dura o mesmo tempo do passo, para o movimento ficar contínuo.
+  Chamar depois de criarPecas().
+*/
+function iniciarFantasmas(velocidade) {
+  const fantasmas = ["blinky", "pinky", "inky", "clyde"];
+  fantasmas.forEach((nome) => {
+    pecas[nome].style.transitionDuration = `${velocidade}ms`;
+  });
+  setInterval(() => {
+    fantasmas.forEach((nome) => {
+      moverAleatorio(nome);
+    });
+  }, velocidade);
+}
+
+/*
+  PEÇAS DOS FANTASMAS
+  Cada fantasma é uma peça solta por cima do tabuleiro, o que permite deslizar.
+  pecas guarda a peça de cada um; criarPecas cria as quatro na posição inicial.
+  A classe com o nome do fantasma define a cor no CSS.
+*/
+const pecas = {};
+
+function criarPecas() {
+  const fantasmas = ["blinky", "pinky", "inky", "clyde"];
+
+  fantasmas.forEach((nome) => {
+    const peca = document.createElement("div");
+    peca.classList.add("peca", nome);
+    document.getElementById("board").appendChild(peca);
+    pecas[nome] = peca;
+    colocarPeca(peca, posicoes[nome].linha, posicoes[nome].coluna);
+  });
+}
+
+/*
+  Leva a peça até a linha e a coluna pedidas.
+  No translate vem primeiro o lado (coluna) e depois a descida (linha).
+*/
+function colocarPeca(peca, linha, coluna) {
+  peca.style.transform = `translate(calc(var(--quadrado) * ${coluna}), calc(var(--quadrado) * ${linha}))`;
+}

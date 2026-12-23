@@ -1,14 +1,9 @@
-// Legenda: X = parede | . = bolinha | P = posição inicial do Pac-Man
-// Linhas e colunas começam em 0: mapa[linha][coluna]
-// Strings não podem ser alteradas letra por letra.
-// Para mover: guarde a posição em variáveis
-// ou converta com mapa.map(l => l.split("")).
-//ex: 
-//cópia do mapa em listas, para poder trocar as letras
-//const grade = mapa.map(l => l.split(""));
+/*
+  MAPA DA FASE 1: 20 linhas e 19 colunas. Para ler: mapa[linha][coluna], começando em 0.
 
-//mapa de array com 20 linhas e 19 colunas
-
+  X = parede | . = bolinha | P = posição inicial do Pac-Man
+  V, R, C, L = onde os fantasmas começam (Blinky, Pinky, Inky e Clyde)
+*/
 const mapa = [
   "XXXXXXXXXXXXXXXXXXX",
   "X........X........X",
@@ -16,7 +11,7 @@ const mapa = [
   "X.................X",
   "X.XX.XXXX.XXXX.XX.X",
   "X....X.......X....X",
-  "X....X.......X....X",
+  "X....X.VR.CL.X....X",
   "X....X.XX.XX.X....X",
   "X.................X",
   "XXXX.X.XXXXX.X.XXXX",
@@ -32,4 +27,29 @@ const mapa = [
   "XXXXXXXXXXXXXXXXXXX",
 ];
 
+/*
+  POSIÇÕES DOS PERSONAGENS
+  grade: cópia do mapa em listas de letras, usada para saber onde há parede.
+  posicoes: linha e coluna atuais de cada personagem. Começam iguais às letras
+  do mapa acima; se mudar uma letra de lugar, mudar aqui também.
+*/
+const grade = mapa.map(l => l.split(""));
+const posicoes = {
+  pacman: { linha: 14, coluna: 9 },
+  blinky: { linha: 6, coluna: 7 },
+  pinky: { linha: 6, coluna: 8 },
+  inky: { linha: 6, coluna: 10 },
+  clyde: { linha: 6, coluna: 11 }
+};
+
+
+
+/*
+  INÍCIO DA FASE (a ordem importa)
+  1. desenha o tabuleiro; 
+  2. cria os fantasmas;
+  3. coloca os fantasmas para andar (um passo a cada 300 ms). [a velocidade do pacman tem que ser igual]
+*/
 criarTabuleiro(mapa);
+criarPecas();
+iniciarFantasmas(300);
