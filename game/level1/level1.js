@@ -49,7 +49,9 @@ const posicoes = {
   1. desenha o tabuleiro; 
   2. cria os fantasmas;
   3. coloca os fantasmas para andar (um passo a cada 300 ms). [a velocidade do pacman tem que ser igual]
+  4. coloca as 5 frutas em cima de bolinhas sorteadas.
 */
 criarTabuleiro(mapa);
 criarPecas();
 iniciarFantasmas(300);
+colocarFrutas()

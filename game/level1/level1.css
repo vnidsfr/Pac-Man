@@ -9,6 +9,7 @@
   --cor-pinky: #ffb8ff; /*rosa: fantasma pinky*/
   --cor-inky: #00ffff; /*azul: fantasma inky*/
   --cor-clyde: #ffb852; /*laranja: fantasma clyde*/
+  --cor-fruta: #ff00ff; /*rosa: fruta*/
 
   /*tamanho de cada quadrado. min() usa o menor dos três valores:
     30px = tamanho máximo, no computador (esse é o tamanho definido para os quadrados do tabuleiro)
@@ -79,6 +80,18 @@ header h1 {
   background-color: var(--cor-destaque);
   border-radius: 50%;
 }
+
+/*
+  FRUTA: o quadrado tem as classes dot e fruta. O formato redondo vem da .dot;
+  aqui só muda o tamanho (60% do quadrado, a bolinha usa 25%) e a cor.
+  Precisa ficar depois da .dot::after para valer por cima dela.
+*/
+.fruta::after {
+  width: calc(var(--quadrado) * 0.60);
+  height: calc(var(--quadrado) * 0.60);
+  background-color: var(--cor-fruta);
+}
+
 .wall {
   /*parede: quadrado pintado de azul atualmente. podemos adicionar alguma imagem texturizada*/
   background-color: var(--cor-parede);
