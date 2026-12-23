@@ -9,7 +9,7 @@
   --cor-pinky: #ffb8ff; /*rosa: fantasma pinky*/
   --cor-inky: #00ffff; /*azul: fantasma inky*/
   --cor-clyde: #ffb852; /*laranja: fantasma clyde*/
-  --cor-fruta: #ff00ff; /*rosa: fruta*/
+  --cor-dot: rgb(246, 184, 30);; /*amarelo: dot e bigdot*/
 
   /*tamanho de cada quadrado. min() usa o menor dos três valores:
     30px = tamanho máximo, no computador (esse é o tamanho definido para os quadrados do tabuleiro)
@@ -77,11 +77,11 @@ header h1 {
   /*a bolinha ocupa 25% do quadrado, e diminui junto com ele*/
   width: calc(var(--quadrado) * 0.25);
   height: calc(var(--quadrado) * 0.25);
-  background-color: var(--cor-destaque);
+  background-color: var(--cor-dot);
   border-radius: 50%;
 }
 
-/* animação da fruta: some na metade do tempo e volta, fazendo piscar */
+/* animação do bigdot: some na metade do tempo e volta, fazendo piscar */
 @keyframes piscar {
   50% {
     opacity: 0;
@@ -89,14 +89,14 @@ header h1 {
 }
 
 /*
-  FRUTA: o quadrado tem as classes dot e fruta. O formato redondo vem da .dot;
+  BIGDOT (vale 100 pontos): o quadrado tem as classes dot e bigdot. O formato redondo vem da .dot;
   aqui só muda o tamanho (60% do quadrado, a bolinha usa 25%) e a cor.
   Precisa ficar depois da .dot::after para valer por cima dela.
 */
-.fruta::after {
+.bigdot::after {
   width: calc(var(--quadrado) * 0.60);
   height: calc(var(--quadrado) * 0.60);
-  background-color: var(--cor-fruta);
+  background-color: var(--cor-dot);
   animation: piscar 0.3s infinite;
 }
 

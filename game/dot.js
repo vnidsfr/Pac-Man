@@ -1,9 +1,13 @@
 /*
-  FRUTAS (serve para todas as fases)
+  DOTS: bolinhas e bigdots (serve para todas as fases)
 
-  Coloca 5 frutas em lugares aleatórios onde há bolinha, com pelo menos 5
-  quadrados de distância entre elas. Usa o mapa da fase e o tabuleiro já
-  desenhado, então chamar colocarFrutas() depois de criarTabuleiro(mapa).
+  Bigdot é a bolinha grande, que vai valer 100 pontos (a pontuação ainda não
+  foi feita).
+
+  Coloca 5 bigdots em lugares aleatórios onde há bolinha, com pelo menos 5
+  quadrados de distância entre eles e do Pac-Man. Usa o mapa, as posições da
+  fase e o tabuleiro já desenhado, então chamar colocarBigdots() depois de
+  criarTabuleiro(mapa).
 */
 
 /*
@@ -27,7 +31,7 @@ function listarBolinhas() {
 /*
   Sorteia um dos lugares com bolinha. Só escolhe, não pinta nada na tela.
 */
-function sortearFruta() {
+function sortearBigdot() {
   const lugares = listarBolinhas();
   const sorteio = Math.floor(Math.random() * lugares.length);
   const lugar = lugares[sorteio];
@@ -51,7 +55,7 @@ function distancia(a, b) {
 */
 function estaLonge(lugar, escolhidos) {
   for (let i = 0; i < escolhidos.length; i++) {
-    if (distancia(lugar, escolhidos[i]) < 5) {
+    if (distancia(lugar, escolhidos[i]) < 10) {
       return false;
     }
   }
@@ -60,25 +64,25 @@ function estaLonge(lugar, escolhidos) {
 
 /*
   Acha o quadrado do lugar na tela (os quadrados ficam em uma fila só dentro do
-  board) e dá a ele a classe fruta, que muda o desenho da bolinha no CSS.
+  board) e dá a ele a classe bigdot, que muda o desenho da bolinha no CSS.
 */
-function pintarFruta(lugar) {
+function pintarBigdot(lugar) {
   const board = document.getElementById("board");
   const casa = board.children[lugar.linha * mapa[0].length + lugar.coluna];
-  casa.classList.add("fruta");
+  casa.classList.add("bigdot");
 }
 
 /*
   Sorteia lugares até juntar 5 que estejam longe uns dos outros e do Pac-Man,
   pintando cada um que for aceito. Devolve a lista, para conferir no Console.
 */
-function colocarFrutas() {
+function colocarBigdots() {
   const escolhidos = [];
   while (escolhidos.length < 5) {
-    const lugar = sortearFruta();
+    const lugar = sortearBigdot();
     if (estaLonge(lugar, escolhidos)&& distancia(lugar, posicoes.pacman) >= 5) {
       escolhidos.push(lugar);
-      pintarFruta(lugar);
+      pintarBigdot(lugar);
     }
   }
   return escolhidos;
