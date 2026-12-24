@@ -1,14 +1,11 @@
 /*
-  DOTS: bolinhas e bigdots (serve para todas as fases)
+  BOLINHAS E BIGDOTS (serve para todas as fases)
 
-  Bigdot é a bolinha grande, que vai valer 100 pontos (a pontuação ainda não
-  foi feita).
-
-  Coloca 5 bigdots em lugares aleatórios onde há bolinha, com pelo menos 5
-  quadrados de distância entre eles e do Pac-Man. Usa o mapa, as posições da
-  fase e o tabuleiro já desenhado, então chamar colocarBigdots() depois de
-  criarTabuleiro(mapa).
+  A bolinha pequena vale 10 pontos e a grande (bigdot) vale 100.
+  São 5 bigdots, sorteados em cima de bolinhas. Chamar colocarBigdots() depois
+  de criarTabuleiro(mapa).
 */
+
 
 /*
   Percorre o mapa inteiro e devolve a lista dos lugares com bolinha (".").
@@ -50,7 +47,7 @@ function distancia(a, b) {
 }
 
 /*
-  Responde se o lugar está a 5 quadrados ou mais de todos os já escolhidos.
+  Responde se o lugar está a 10 quadrados ou mais de todos os já escolhidos.
   Basta um estar perto demais para a resposta ser false.
 */
 function estaLonge(lugar, escolhidos) {
@@ -73,8 +70,8 @@ function pintarBigdot(lugar) {
 }
 
 /*
-  Sorteia lugares até juntar 5 que estejam longe uns dos outros e do Pac-Man,
-  pintando cada um que for aceito. Devolve a lista, para conferir no Console.
+  Sorteia lugares até juntar 5 que estejam longe uns dos outros (10) e do
+  Pac-Man (5), pintando cada um que for aceito. Devolve a lista deles.
 */
 function colocarBigdots() {
   const escolhidos = [];
@@ -87,6 +84,12 @@ function colocarBigdots() {
   }
   return escolhidos;
 }
+
+/*
+  Come o que tiver naquele lugar: soma os pontos, apaga a bolinha e mostra o
+  total na tela. A bigdot é perguntada primeiro porque ela também tem a classe
+  dot. Deve ser chamada a cada passo do Pac-Man.
+*/
 let pontos = 0;
 
 function comerBolinha(linha, coluna) {

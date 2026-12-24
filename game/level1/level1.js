@@ -32,17 +32,17 @@ const mapa = [
   grade: cópia do mapa em listas de letras, usada para saber onde há parede.
   posicoes: linha e coluna atuais de cada personagem. Começam iguais às letras
   do mapa acima; se mudar uma letra de lugar, mudar aqui também.
+  posicoesIniciais: cópia do começo, usada para voltar todos quando há batida.
 */
-const grade = mapa.map(l => l.split(""));
+const grade = mapa.map((l) => l.split(""));
 const posicoes = {
   pacman: { linha: 14, coluna: 9 },
   blinky: { linha: 6, coluna: 7 },
   pinky: { linha: 6, coluna: 8 },
   inky: { linha: 6, coluna: 10 },
-  clyde: { linha: 6, coluna: 11 }
+  clyde: { linha: 6, coluna: 11 },
 };
-
-
+const posicoesIniciais = structuredClone(posicoes);
 
 /*
   INÍCIO DA FASE (a ordem importa)
@@ -51,9 +51,9 @@ const posicoes = {
   3. coloca os fantasmas para andar (um passo a cada 300 ms). [a velocidade do pacman tem que ser igual]
      O Blinky alterna entre ronda e perseguição, o Clyde persegue de longe e foge
      de perto, e os outros dois andam ao acaso.
-  4. coloca os 5 bigdots (100 pontos cada) em cima de bolinhas sorteadas.
+  4. coloca os 5 bigdots em cima de bolinhas sorteadas.
 */
 criarTabuleiro(mapa);
 criarPecas();
 iniciarFantasmas(300);
-colocarBigdots()
+colocarBigdots();

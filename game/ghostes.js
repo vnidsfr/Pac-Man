@@ -1,9 +1,11 @@
 /*
-  MOVIMENTO DOS FANTASMAS (serve para todas as fases, se for ter mais de uma no futuro)
+  FANTASMAS (serve para todas as fases)
+
+  Aqui ficam o desenho, o movimento, a colisão e as vidas.
 
   direcoes: quanto somar na linha e na coluna para andar um quadrado.
   A linha 0 é a mais alta, então diminuir a linha faz o fantasma subir.
-  contrarias: o caminho de volta de cada direção, usado para os fantasmas não darem meia-volta.
+  contrarias: o caminho de volta de cada direção.
 */
 const direcoes = {
   cima: { linha: -1, coluna: 0 },
@@ -20,9 +22,36 @@ const contrarias = {
 };
 
 /*
-  Anda um quadrado na direção pedida, se o destino não for parede:
-  calcula a nova linha e coluna, desliza a peça até lá e guarda a nova posição.
-  Ex: moverFantasma("pinky", "cima") 
+  PEÇAS DOS FANTASMAS
+  Cada fantasma é uma peça solta por cima do tabuleiro, por isso ele desliza.
+  pecas guarda a peça de cada um e criarPecas cria as quatro no lugar inicial.
+  A classe com o nome do fantasma define a cor no CSS.
+*/
+const pecas = {};
+
+function criarPecas() {
+  const fantasmas = ["blinky", "pinky", "inky", "clyde"];
+
+  fantasmas.forEach((nome) => {
+    const peca = document.createElement("div");
+    peca.classList.add("peca", nome);
+    document.getElementById("board").appendChild(peca);
+    pecas[nome] = peca;
+    colocarPeca(peca, posicoes[nome].linha, posicoes[nome].coluna);
+  });
+}
+
+/*
+  Leva a peça até a linha e a coluna pedidas.
+  No translate vem primeiro o lado (coluna) e depois a descida (linha).
+*/
+function colocarPeca(peca, linha, coluna) {
+  peca.style.transform = `translate(calc(var(--quadrado) * ${coluna}), calc(var(--quadrado) * ${linha}))`;
+}
+
+/*
+  Anda um quadrado na direção pedida, se lá não for parede: desliza a peça e
+  guarda a nova posição. Ex: moverFantasma("pinky", "cima")
 */
 function moverFantasma(nomeFantasma, direcao) {
   const board = document.getElementById("board");
@@ -37,11 +66,10 @@ function moverFantasma(nomeFantasma, direcao) {
 }
 
 /*
-  Devolve a lista de direções para onde o fantasma pode ir:
-  1. livres: as quatro direções, tirando as que dão em parede;
-  2. opcoes: os caminhos livres, menos o de volta. contrarias diz qual é a
-     volta: se ele foi para a "direita", a "esquerda" sai da lista (!== quer
-     dizer "diferente de"). Assim ele não fica indo e voltando.
+  Diz para onde o fantasma pode ir:
+  1. livres: as quatro direções, menos as que dão em parede;
+  2. opcoes: os caminhos livres, menos o de volta. Se ele foi para a "direita",
+     a "esquerda" sai da lista (!== quer dizer "diferente de").
 */
 function direcoesPossiveis(ghost) {
   const nomes = ["cima", "baixo", "esquerda", "direita"];
@@ -59,21 +87,7 @@ function direcoesPossiveis(ghost) {
 }
 
 /*
-  Anda ao acaso: sorteia uma das direções possíveis, anota em ultimaDirecao
-  e anda.
-*/
-function moverAleatorio(nomeFantasma) {
-  const ghost = posicoes[nomeFantasma];
-  const opcoes = direcoesPossiveis(ghost);
-  const sorteio = Math.floor(Math.random() * opcoes.length);
-  const direcao = opcoes[sorteio];
-  ghost.ultimaDirecao = direcao;
-  moverFantasma(nomeFantasma, direcao);
-}
-
-/*
-  Devolve o lugar (linha e coluna) onde se chega dando um passo na direção
-  pedida. Só calcula, não move ninguém.
+  Diz onde se chega dando um passo naquela direção. Só calcula, não move.
 */
 function casaVizinha(lugar, direcao) {
   const linha = lugar.linha + direcoes[direcao].linha;
@@ -82,9 +96,9 @@ function casaVizinha(lugar, direcao) {
 }
 
 /*
-  Das direções em opcoes, devolve a que deixa mais perto do alvo. Começa
-  achando que a primeira é a melhor e troca quando encontra uma com distância
-  menor. A função distancia() está no dot.js.
+  Escolhe, entre as opcoes, a direção que deixa mais perto do alvo. Começa
+  achando que a primeira é a melhor e troca quando acha uma mais perto.
+  A distancia() está no dot.js.
 */
 function melhorDirecao(lugar, opcoes, alvo) {
   let melhor = opcoes[0];
@@ -101,8 +115,19 @@ function melhorDirecao(lugar, opcoes, alvo) {
 }
 
 /*
-  Anda um passo atrás do alvo: vê as direções possíveis, escolhe a melhor,
-  anota em ultimaDirecao e anda.
+  Anda ao acaso: sorteia uma das direções possíveis e anda.
+*/
+function moverAleatorio(nomeFantasma) {
+  const ghost = posicoes[nomeFantasma];
+  const opcoes = direcoesPossiveis(ghost);
+  const sorteio = Math.floor(Math.random() * opcoes.length);
+  const direcao = opcoes[sorteio];
+  ghost.ultimaDirecao = direcao;
+  moverFantasma(nomeFantasma, direcao);
+}
+
+/*
+  Anda atrás do alvo: vê para onde pode ir, escolhe a melhor direção e anda.
 */
 function moverPerseguindo(nomeFantasma, alvo) {
   const ghost = posicoes[nomeFantasma];
@@ -113,21 +138,21 @@ function moverPerseguindo(nomeFantasma, alvo) {
 }
 
 /*
-  Faz os quatro fantasmas andarem sozinhos. Pinky e Inky andam ao acaso.
-  O Blinky alterna entre dois modos:
-  - ronda (10 segundos): vai para o canto de cima, à direita, e fica rodando lá;
-  - perseguição (15 segundos): vem atrás do Pac-Man.
-  Começa na ronda. O trocarModo() vira a chave (perseguindo) e marca a próxima
-  troca. De vez em quando (0.1 = 1 a cada 10 passos) ele se distrai e anda ao
-  acaso, para parecer mais vivo.
-  O Clyde é o medroso: se está a mais de 7 quadrados do Pac-Man, vem atrás;
-  se chega mais perto que isso, mira o canto de baixo, à esquerda. Não depende
-  de tempo, só da distância.
-  Saem um por vez: espera diz quanto cada um aguarda, em milissegundos, contando
-  do início da fase (inicio). Enquanto não passa o tempo, o return pula ele.
-  velocidade: tempo de cada passo em milissegundos (menor = mais rápido).
-  O deslize dura o mesmo tempo do passo, para o movimento ficar contínuo.
-  Chamar depois de criarPecas().
+  Faz os fantasmas andarem sozinhos, um passo a cada "velocidade"
+  milissegundos (menor = mais rápido). Chamar depois de criarPecas().
+
+  Saída: um por vez. espera diz quanto cada um aguarda desde o começo.
+
+  Blinky (vermelho): alterna entre dois modos, começando pela ronda.
+  - ronda (10 segundos): vai para o canto de cima, à direita;
+  - perseguição (15 segundos): vai atrás do Pac-Man.
+  O trocarModo() faz essa troca, e nessa hora o Blinky pode dar meia-volta.
+  Às vezes (0.1 = 1 a cada 10 passos) ele se distrai e anda ao acaso.
+
+  Clyde (laranja): a mais de 7 quadrados do Pac-Man, vai atrás dele. Mais perto
+  que isso, vai para o canto de baixo, à esquerda.
+
+  Pinky e Inky: andam ao acaso.
 */
 function iniciarFantasmas(velocidade) {
   const fantasmas = ["blinky", "pinky", "inky", "clyde"];
@@ -175,33 +200,59 @@ function iniciarFantasmas(velocidade) {
         moverAleatorio(nome);
       }
     });
+    checarColisao();
   }, velocidade);
 }
 
 /*
-  PEÇAS DOS FANTASMAS
-  Cada fantasma é uma peça solta por cima do tabuleiro, o que permite deslizar.
-  pecas guarda a peça de cada um; criarPecas cria as quatro na posição inicial.
-  A classe com o nome do fantasma define a cor no CSS.
+  COLISÃO E VIDAS
+  Bateu quando um fantasma está na mesma linha e coluna do Pac-Man. É conferido
+  a cada passo dos fantasmas; o movimento do Pac-Man também deve chamar.
 */
-const pecas = {};
-
-function criarPecas() {
+function checarColisao() {
   const fantasmas = ["blinky", "pinky", "inky", "clyde"];
 
   fantasmas.forEach((nome) => {
-    const peca = document.createElement("div");
-    peca.classList.add("peca", nome);
-    document.getElementById("board").appendChild(peca);
-    pecas[nome] = peca;
-    colocarPeca(peca, posicoes[nome].linha, posicoes[nome].coluna);
+    const fantasma = posicoes[nome];
+    if (
+      fantasma.linha === posicoes.pacman.linha &&
+      fantasma.coluna === posicoes.pacman.coluna
+    ) {
+      console.log("bateu no " + nome); //informação interna
+      perderVida();
+    }
   });
 }
 
 /*
-  Leva a peça até a linha e a coluna pedidas.
-  No translate vem primeiro o lado (coluna) e depois a descida (linha).
+  Tira uma vida (até chegar em 0) e leva o Pac-Man e os fantasmas de volta ao
+  começo. Com 0 vidas o jogo continua, até existir a página de fim de jogo.
+  O 14 e o 9 são o lugar inicial do Pac-Man, o mesmo do posicoes.
 */
-function colocarPeca(peca, linha, coluna) {
-  peca.style.transform = `translate(calc(var(--quadrado) * ${coluna}), calc(var(--quadrado) * ${linha}))`;
+let vidas = 3;
+
+function perderVida() {
+  if (vidas > 0) {
+    vidas = vidas - 1;
+    document.getElementById("lives").textContent = vidas;
+  }
+
+  if (vidas === 0) {
+    // aqui vai entrar a página de fim de jogo, quando existir
+  }
+
+  const casas = document.getElementById("board").children;
+  const largura = mapa[0].length;
+  const pacman = posicoes.pacman;
+
+  casas[pacman.linha * largura + pacman.coluna].classList.remove("pacman");
+  pacman.linha = 14;
+  pacman.coluna = 9;
+  casas[pacman.linha * largura + pacman.coluna].classList.add("pacman");
+  const fantasmas = ["blinky", "pinky", "inky", "clyde"];
+  fantasmas.forEach((nome) => {
+    posicoes[nome].linha = posicoesIniciais[nome].linha;
+    posicoes[nome].coluna = posicoesIniciais[nome].coluna;
+    colocarPeca(pecas[nome], posicoes[nome].linha, posicoes[nome].coluna);
+  });
 }
