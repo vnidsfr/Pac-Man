@@ -52,7 +52,7 @@ function distancia(a, b) {
 */
 function estaLonge(lugar, escolhidos) {
   for (let i = 0; i < escolhidos.length; i++) {
-    if (distancia(lugar, escolhidos[i]) < 10) {
+    if (distancia(lugar, escolhidos[i]) < 8) {
       return false;
     }
   }
