@@ -87,3 +87,18 @@ function colocarBigdots() {
   }
   return escolhidos;
 }
+let pontos = 0;
+
+function comerBolinha(linha, coluna) {
+  const board = document.getElementById("board");
+  const casa = board.children[linha * mapa[0].length + coluna];
+
+  if (casa.classList.contains("bigdot")) {
+    pontos = pontos + 100;
+  } else if (casa.classList.contains("dot")) {
+    pontos = pontos + 10;
+  }
+
+  casa.classList.remove("dot", "bigdot");
+  document.getElementById("score").textContent = pontos;
+}
