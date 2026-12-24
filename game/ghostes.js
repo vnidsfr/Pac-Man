@@ -142,6 +142,8 @@ function iniciarFantasmas(velocidade) {
     }
     setTimeout(() => {
       perseguindo = !perseguindo;
+      const blinky = posicoes.blinky;
+      blinky.ultimaDirecao = contrarias[blinky.ultimaDirecao];
       trocarModo();
     }, tempo);
   }
