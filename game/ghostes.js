@@ -113,13 +113,18 @@ function moverPerseguindo(nomeFantasma, alvo) {
 }
 
 /*
-  Faz os quatro fantasmas andarem sozinhos. Pinky, Inky e Clyde andam ao acaso.
+  Faz os quatro fantasmas andarem sozinhos. Pinky e Inky andam ao acaso.
   O Blinky alterna entre dois modos:
   - ronda (10 segundos): vai para o canto de cima, à direita, e fica rodando lá;
   - perseguição (15 segundos): vem atrás do Pac-Man.
   Começa na ronda. O trocarModo() vira a chave (perseguindo) e marca a próxima
   troca. De vez em quando (0.1 = 1 a cada 10 passos) ele se distrai e anda ao
   acaso, para parecer mais vivo.
+  O Clyde é o medroso: se está a mais de 7 quadrados do Pac-Man, vem atrás;
+  se chega mais perto que isso, mira o canto de baixo, à esquerda. Não depende
+  de tempo, só da distância.
+  Saem um por vez: espera diz quanto cada um aguarda, em milissegundos, contando
+  do início da fase (inicio). Enquanto não passa o tempo, o return pula ele.
   velocidade: tempo de cada passo em milissegundos (menor = mais rápido).
   O deslize dura o mesmo tempo do passo, para o movimento ficar contínuo.
   Chamar depois de criarPecas().
@@ -158,6 +163,12 @@ function iniciarFantasmas(velocidade) {
         } else {
           moverPerseguindo(nome, alvo);
         }
+      } else if (nome === "clyde") {
+        let alvo = { linha: 18, coluna: 1 };
+        if (distancia(posicoes.clyde, posicoes.pacman) > 7) {
+          alvo = posicoes.pacman;
+        }
+        moverPerseguindo(nome, alvo);
       } else {
         moverAleatorio(nome);
       }
