@@ -113,8 +113,13 @@ function moverPerseguindo(nomeFantasma, alvo) {
 }
 
 /*
-  Faz os quatro fantasmas andarem sozinhos: o Blinky persegue o Pac-Man e os
-  outros três andam ao acaso.
+  Faz os quatro fantasmas andarem sozinhos. Pinky, Inky e Clyde andam ao acaso.
+  O Blinky alterna entre dois modos:
+  - ronda (10 segundos): vai para o canto de cima, à direita, e fica rodando lá;
+  - perseguição (15 segundos): vem atrás do Pac-Man.
+  Começa na ronda. O trocarModo() vira a chave (perseguindo) e marca a próxima
+  troca. De vez em quando (0.1 = 1 a cada 10 passos) ele se distrai e anda ao
+  acaso, para parecer mais vivo.
   velocidade: tempo de cada passo em milissegundos (menor = mais rápido).
   O deslize dura o mesmo tempo do passo, para o movimento ficar contínuo.
   Chamar depois de criarPecas().
@@ -124,10 +129,30 @@ function iniciarFantasmas(velocidade) {
   fantasmas.forEach((nome) => {
     pecas[nome].style.transitionDuration = `${velocidade}ms`;
   });
+  let perseguindo = false;
+  function trocarModo() {
+    let tempo = 10000;
+    if (perseguindo) {
+      tempo = 15000;
+    }
+    setTimeout(() => {
+      perseguindo = !perseguindo;
+      trocarModo();
+    }, tempo);
+  }
+  trocarModo();
   setInterval(() => {
     fantasmas.forEach((nome) => {
       if (nome === "blinky") {
-        moverPerseguindo(nome, posicoes.pacman);
+        let alvo = { linha: 1, coluna: 17 };
+        if (perseguindo) {
+          alvo = posicoes.pacman;
+        }
+        if (Math.random() < 0.1) {
+          moverAleatorio(nome);
+        } else {
+          moverPerseguindo(nome, alvo);
+        }
       } else {
         moverAleatorio(nome);
       }
