@@ -21,15 +21,37 @@
       <p>Vidas: <span id="lives">3</span></p>
     </header>
     <!-- tabuleiro do jogo: começa vazio, o JavaScript cria os quadrados aqui dentro -->
-    <div id="board"></div>
+    <div
+      id="board-wrap"
+      style="
+        position: relative;
+        width: calc(19 * var(--quadrado));
+        height: calc(20 * var(--quadrado));
+        margin: 0 auto;
+      "
+    >
+      <div id="board"></div>
+      <canvas
+        id="pacmanCanvas"
+        style="
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          pointer-events: none;
+        "
+      ></canvas>
+    </div>
     <!--
       liga o JavaScript (fica no final para o tabuleiro já existir). A ordem importa:
       board.js desenha o mapa, ghostes.js cuida dos fantasmas e das vidas, dot.js
       cuida das bolinhas e dos pontos e level1.js usa os três
     -->
+
     <script src="../board.js"></script>
     <script src="../ghostes.js"></script>
     <script src="../dot.js"></script>
+    <script src="pac-man.js"></script>
     <script src="level1.js"></script>
   </body>
 </html>
