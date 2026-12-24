@@ -37,14 +37,14 @@ function moverFantasma(nomeFantasma, direcao) {
 }
 
 /*
-  Escolhe para onde o fantasma vai de forma automática:
-  1. separa as direções livres (sem parede);
-  2. tira o caminho de volta, para ele não ficar indo e voltando;
-  3. sorteia uma das que sobraram, anota em ultimaDirecao e anda.
+  Devolve a lista de direções para onde o fantasma pode ir:
+  1. livres: as quatro direções, tirando as que dão em parede;
+  2. opcoes: os caminhos livres, menos o de volta. contrarias diz qual é a
+     volta: se ele foi para a "direita", a "esquerda" sai da lista (!== quer
+     dizer "diferente de"). Assim ele não fica indo e voltando.
 */
-function moverAleatorio(nomeFantasma) {
+function direcoesPossiveis(ghost) {
   const nomes = ["cima", "baixo", "esquerda", "direita"];
-  const ghost = posicoes[nomeFantasma];
   const livres = nomes.filter((d) => {
     if (
       grade[ghost.linha + direcoes[d].linha][
@@ -55,6 +55,16 @@ function moverAleatorio(nomeFantasma) {
     }
   });
   const opcoes = livres.filter((d) => d !== contrarias[ghost.ultimaDirecao]);
+  return opcoes;
+}
+
+/*
+  Anda ao acaso: sorteia uma das direções possíveis, anota em ultimaDirecao
+  e anda.
+*/
+function moverAleatorio(nomeFantasma) {
+  const ghost = posicoes[nomeFantasma];
+  const opcoes = direcoesPossiveis(ghost);
   const sorteio = Math.floor(Math.random() * opcoes.length);
   const direcao = opcoes[sorteio];
   ghost.ultimaDirecao = direcao;
@@ -62,7 +72,49 @@ function moverAleatorio(nomeFantasma) {
 }
 
 /*
-  Faz os quatro fantasmas andarem sozinhos.
+  Devolve o lugar (linha e coluna) onde se chega dando um passo na direção
+  pedida. Só calcula, não move ninguém.
+*/
+function casaVizinha(lugar, direcao) {
+  const linha = lugar.linha + direcoes[direcao].linha;
+  const coluna = lugar.coluna + direcoes[direcao].coluna;
+  return { linha: linha, coluna: coluna };
+}
+
+/*
+  Das direções em opcoes, devolve a que deixa mais perto do alvo. Começa
+  achando que a primeira é a melhor e troca quando encontra uma com distância
+  menor. A função distancia() está no dot.js.
+*/
+function melhorDirecao(lugar, opcoes, alvo) {
+  let melhor = opcoes[0];
+
+  for (let i = 1; i < opcoes.length; i++) {
+    const nova = distancia(casaVizinha(lugar, opcoes[i]), alvo);
+    const atual = distancia(casaVizinha(lugar, melhor), alvo);
+    if (nova < atual) {
+      melhor = opcoes[i];
+    }
+  }
+
+  return melhor;
+}
+
+/*
+  Anda um passo atrás do alvo: vê as direções possíveis, escolhe a melhor,
+  anota em ultimaDirecao e anda.
+*/
+function moverPerseguindo(nomeFantasma, alvo) {
+  const ghost = posicoes[nomeFantasma];
+  const opcoes = direcoesPossiveis(ghost);
+  const direcao = melhorDirecao(ghost, opcoes, alvo);
+  ghost.ultimaDirecao = direcao;
+  moverFantasma(nomeFantasma, direcao);
+}
+
+/*
+  Faz os quatro fantasmas andarem sozinhos: o Blinky persegue o Pac-Man e os
+  outros três andam ao acaso.
   velocidade: tempo de cada passo em milissegundos (menor = mais rápido).
   O deslize dura o mesmo tempo do passo, para o movimento ficar contínuo.
   Chamar depois de criarPecas().
@@ -74,7 +126,11 @@ function iniciarFantasmas(velocidade) {
   });
   setInterval(() => {
     fantasmas.forEach((nome) => {
-      moverAleatorio(nome);
+      if (nome === "blinky") {
+        moverPerseguindo(nome, posicoes.pacman);
+      } else {
+        moverAleatorio(nome);
+      }
     });
   }, velocidade);
 }

@@ -49,6 +49,7 @@ const posicoes = {
   1. desenha o tabuleiro; 
   2. cria os fantasmas;
   3. coloca os fantasmas para andar (um passo a cada 300 ms). [a velocidade do pacman tem que ser igual]
+     O Blinky persegue o Pac-Man e os outros três andam ao acaso.
   4. coloca os 5 bigdots (100 pontos cada) em cima de bolinhas sorteadas.
 */
 criarTabuleiro(mapa);
