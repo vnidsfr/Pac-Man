@@ -141,8 +141,13 @@ function iniciarFantasmas(velocidade) {
     }, tempo);
   }
   trocarModo();
+  const espera = { blinky: 0, pinky: 2000, inky: 3000, clyde: 5000 };
+  const inicio = Date.now();
   setInterval(() => {
     fantasmas.forEach((nome) => {
+      if (Date.now() - inicio < espera[nome]) {
+        return;
+      }
       if (nome === "blinky") {
         let alvo = { linha: 1, coluna: 17 };
         if (perseguindo) {
