@@ -151,6 +151,9 @@ function moverPacMan(direcao) {
   pacMan.x = novaColuna * TILE_SIZE + TILE_SIZE / 2;
   pacMan.y = novaLinha * TILE_SIZE + TILE_SIZE / 2;
 
+  // come a bolinha da casa nova e soma os pontos (função do dot.js)
+  comerBolinha(novaLinha, novaColuna);
+
   /*Colisoes sao verificadas apos atualizar ambos os estados para evitar leitura defasada*/
   if (typeof checarColisao === "function") {
     checarColisao();
