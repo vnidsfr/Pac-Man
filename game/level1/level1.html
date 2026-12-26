@@ -53,5 +53,104 @@
     <script src="../dot.js"></script>
     <script src="pac-man.js"></script>
     <script src="level1.js"></script>
+
+    <!-- CONTROLE DE SETAS PARA CELULAR (só aparece em telas de toque) -->
+    <style>
+      #controle { display: none; }
+
+      @media (pointer: coarse) {
+        /* encolhe o tabuleiro para sobrar espaço para as setas */
+        :root {
+          --quadrado: min(30px, calc(100vw / 19), calc((100dvh - 310px) / 20));
+        }
+        #controle {
+          display: grid;
+          grid-template-columns: repeat(3, 60px);
+          grid-template-rows: repeat(3, 56px);
+          gap: 4px;
+          justify-content: center;
+          margin: 10px auto 0;
+          touch-action: none;
+          user-select: none;
+          -webkit-user-select: none;
+          -webkit-touch-callout: none;
+        }
+        #controle button {
+          border: 2px solid var(--cor-destaque);
+          border-radius: 12px;
+          background: var(--cor-parede);
+          color: var(--cor-destaque);
+          font-size: 22px;
+          padding: 0;
+          touch-action: none;
+          -webkit-tap-highlight-color: transparent;
+        }
+        #controle button.apertado {
+          background: var(--cor-destaque);
+          color: var(--cor-parede);
+        }
+        [data-dir="8"] { grid-area: 1 / 2; }
+        [data-dir="4"] { grid-area: 2 / 1; }
+        [data-dir="6"] { grid-area: 2 / 3; }
+        [data-dir="2"] { grid-area: 3 / 2; }
+      }
+
+      /* celular deitado: setas continuam abaixo do mapa, em uma fileira só */
+      @media (pointer: coarse) and (orientation: landscape) {
+        :root {
+          --quadrado: min(30px, calc(100vw / 19), calc((100dvh - 140px) / 20));
+        }
+        /* cabeçalho compacto para o tabuleiro caber inteiro */
+        header { width: 360px; font-size: 10px; }
+        header h1 { margin: 6px 0 0; font-size: 18px; }
+        header p { margin: 6px 0; }
+        #controle {
+          grid-template-columns: repeat(4, 72px);
+          grid-template-rows: 48px;
+          gap: 8px;
+          margin-top: 6px;
+        }
+        [data-dir="4"] { grid-area: 1 / 1; }
+        [data-dir="8"] { grid-area: 1 / 2; }
+        [data-dir="2"] { grid-area: 1 / 3; }
+        [data-dir="6"] { grid-area: 1 / 4; }
+      }
+    </style>
+
+    <div id="controle">
+      <button type="button" data-dir="8" aria-label="Cima">&#9650;&#xFE0E;</button>
+      <button type="button" data-dir="4" aria-label="Esquerda">&#9664;&#xFE0E;</button>
+      <button type="button" data-dir="6" aria-label="Direita">&#9654;&#xFE0E;</button>
+      <button type="button" data-dir="2" aria-label="Baixo">&#9660;&#xFE0E;</button>
+    </div>
+
+    <script>
+      // usa a mesma função moverPacMan() do teclado (6 direita, 2 baixo, 4 esquerda, 8 cima)
+      (() => {
+        let repeticao = null;
+        const botoes = document.querySelectorAll("#controle button");
+
+        function parar() {
+          clearInterval(repeticao);
+          botoes.forEach((b) => b.classList.remove("apertado"));
+        }
+
+        botoes.forEach((botao) => {
+          botao.addEventListener("pointerdown", (event) => {
+            event.preventDefault();
+            parar();
+            const direcao = Number(botao.dataset.dir);
+            botao.classList.add("apertado");
+            moverPacMan(direcao); // um toque = um passo
+            repeticao = setInterval(() => moverPacMan(direcao), 300); // segurando = continua andando
+          });
+          ["pointerup", "pointercancel", "pointerleave", "lostpointercapture"].forEach(
+            (tipo) => botao.addEventListener(tipo, parar),
+          );
+          botao.addEventListener("contextmenu", (event) => event.preventDefault());
+        });
+        window.addEventListener("blur", parar);
+      })();
+    </script>
   </body>
 </html>
