@@ -78,6 +78,8 @@ const DIRECOES_PACMAN = {
 /*Mantido em 'let ' porque o tamanho real da celula depende da largura do '#board'.*/
 
 let TILE_SIZE = 32;
+/*Bloqueia o movimento do colisor durante a sequencia de morte/reset.*/
+let pacmanBloqueado = false;
 
 /*Instancia inicializada em (0, 0); posicao e tamanho sao alinhados com o DOM logo abaixo*/
 
@@ -88,8 +90,37 @@ const pacMan = new PacMan({
   speed: 2,
 });
 
-/*Ajusta o buffer do canvas e 'TITLE_SIZE' ao '#board# para nao ficar em 300,150*/
-/*nem desalinhado apos css/layout ou resize*/
+/*Converte uma celula do mapa para o centro em pixels do canvas. */
+function centroDaCelula(linha, coluna) {
+  return {
+    x: coluna * TILE_SIZE + TILE_SIZE / 2,
+    y: linha * TILE_SIZE + TILE_SIZE / 2,
+  };
+}
+
+/*Redesenha o canvas imediatamente sem esperar o proximo frame */
+function redesenharPacMan() {
+  if (!pacmanCtx || !pacmanCanvas) return;
+  pacmanCtx.clearRect(0, 0, pacmanCanvas.width, pacmanCanvas.height);
+  pacMan.draw(pacmanCtx);
+}
+/*Expoe o bloqueio do colisor para a rotina de morte/colisao do grupo.*/
+function bloquearMovimentoPacMan(bloquado = true) {
+  pacmanBloqueado = Boolean(bloquado);
+}
+
+/*Repoe 'posicoes.pacman' e o sprite sem deslize residual apor a morte, eee faleceu lol*/
+function resetarPacManPosicao({ desbloquear = true } = {}) {
+  posicoes.pacman.linha = posicoesIniciais.pacman.linha;
+  posicoes.pacman.coluna = posicoesIniciais.pacman.coluna;
+
+  const centro = centroDaCelula(posicoes.pacman.linha, posicoes.pacman.coluna);
+  pacMan.reset(centro.x, centro.y);
+  pacmanBloqueado = !desbloquear;
+  redesenharPacMan();
+}
+
+/*Ajusta o buffer do canvas e 'TITLE_SIZE' ao '#board# para não desalinhar após CSS/layout ou resize.*/
 
 function sincronizarTabuleiroECanvas() {
   if (!boardEl) return;
@@ -106,26 +137,33 @@ function sincronizarTabuleiroECanvas() {
   /*Mapa fixo de 19 colunas: divide a largura util para centralizar o Pac-Man na celula*/
   TILE_SIZE = largura / 19;
   pacMan.size = TILE_SIZE;
-  pacMan.x = posicoes.pacman.coluna * TILE_SIZE + TILE_SIZE / 2;
-  pacMan.y = posicoes.pacman.linha * TILE_SIZE + TILE_SIZE / 2;
+  const centro = centroDaCelula(posicoes.pacman.linha, posicoes.pacman.coluna);
+  pacMan.x = centro.x;
+  pacMan.y = centro.y;
+  pacMan.setTarget(centro.x, centro.y);
 }
 
-sincronizarTabuleiroECanvas(); // <-- CHANGED: initial sync
-window.addEventListener("load", sincronizarTabuleiroECanvas); // <-- CHANGED
+/*mantém o alvo alinhado no início e no resize*/
+sincronizarTabuleiroECanvas(); /* initial sync*/
+window.addEventListener("load", sincronizarTabuleiroECanvas);
 window.addEventListener("resize", sincronizarTabuleiroECanvas);
 
-// Garante frame 0 visível antes do primeiro tick de 300 ms.
-if (pacmanCtx) {
-  pacMan.draw(pacmanCtx);
-}
+// Garante o frame 0 visicel antes do primeiro tick.*/
+redesenharPacMan();
+
 /**
  * Attempts to move Pac-Man one grid cell in `direcao`.
  * Validates bounds and `"X"` walls, updates `posicoes.pacman` and `pacMan`,
  * sincronizados e notifica `checarColisao()` se existir
- * @param {number} direcao - Direction code (`6`, `2`, `4`, or `8`).
- * @returns {boolean} `true` if Pac-Man moved, `false` if blocked.
+ *  - Direction code (`6`, `2`, `4`, or `8`).
+ *  `true` if Pac-Man moved, `false` if blocked.
  */
 function moverPacMan(direcao) {
+  if (pacmanBloqueado)
+    return false; /*Ignora input logico enquanto esta em morte, falecido coitado*/
+
+  /*Restaura o calculo de 'delta' antes de ler 'delta.linha' e 'delta.coluna'.*/
+
   const delta = DIRECOES_PACMAN[direcao];
   if (!delta) return false;
 
@@ -142,19 +180,20 @@ function moverPacMan(direcao) {
     return false;
   }
 
-  pacMan.direction = direcao;
-  pacMan.setDirection(direcao);
-
   posicoes.pacman.linha = novaLinha;
   posicoes.pacman.coluna = novaColuna;
-
-  pacMan.x = novaColuna * TILE_SIZE + TILE_SIZE / 2;
-  pacMan.y = novaLinha * TILE_SIZE + TILE_SIZE / 2;
 
   /*Colisoes sao verificadas apos atualizar ambos os estados para evitar leitura defasada*/
   if (typeof checarColisao === "function") {
     checarColisao();
   }
+  /*Se a colisao bloqueou ou resetou o pac-man, nao agenda deslize para a celula antiga*/
+  if (pacmanBloqueado) return false;
+
+  /*Define o destino em pixels para deslizar em vez de teletransportar, so apos validar a colisao*/
+  const centro = centroDaCelula(posicoes.pacman.linha, posicoes.pacman.coluna);
+  pacMan.setDirection(direcao);
+  pacMan.setTarget(centro.x, centro.y);
   return true;
 }
 
@@ -168,6 +207,9 @@ const teclasADSW = {
 
 /*// Só previne o comportamento padrão (scroll) quando a tecla pertence ao controlo do jogo.*/
 window.addEventListener("keydown", (event) => {
+  if (pacmanBloqueado)
+    return; /*Bloqueia teclas de movimento durante o falecimento*/
+
   const tecla = event.key.toLocaleLowerCase();
   const direcao = teclasADSW[tecla];
   if (direcao === undefined) return;
@@ -176,11 +218,28 @@ window.addEventListener("keydown", (event) => {
   moverPacMan(direcao);
 });
 
-// 300 ms animation/render loop aligned with `iniciarFantasmas(300)`.
+/*Mantem apenas o ritmo de 300 ms para a boca (passando 0 para nao mexer no deslize).*/
 setInterval(() => {
-  pacMan.update();
-  if (pacmanCtx) {
-    pacmanCtx.clearRect(0, 0, pacmanCanvas.width, pacmanCanvas.height);
-    pacMan.draw(pacmanCtx);
+  if (!pacmanBloqueado) {
+    /*Pausa o pulso da boca enquanto a colisor esta bloqueado*/
+    pacMan.update(0);
   }
-}, 300);
+}, 800);
+
+/*Ciclo continuo por frame para interpolar e desenhar o deslize suave aprovado pelo colisor.*/
+
+function animarPacMan() {
+  if (!pacmanBloqueado) {
+    /*Congela a interpolacao durante o falecimento/reset*/
+    pacMan.update(
+      0.35,
+    ); /*Avanca o deslize visual do Pac-Man em 35% da distancia ate a celula alvo*/
+  }
+  redesenharPacMan(); /*Limpa o canvas e desenha o Pac-Man na posical atual, mesmo durante a morte/reset*/
+  requestAnimationFrame(
+    animarPacMan,
+  ); /*Agenda a proxima execucao desta funcao no proximo frame do navegador*/
+}
+requestAnimationFrame(
+  animarPacMan,
+); /*Inicia o loop continuo de animacao logo que o script carrega*/
