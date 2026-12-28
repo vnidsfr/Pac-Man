@@ -227,7 +227,6 @@ function checarColisao() {
 /*
   Tira uma vida (até chegar em 0) e leva o Pac-Man e os fantasmas de volta ao
   começo. Com 0 vidas o jogo continua, até existir a página de fim de jogo.
-  O 14 e o 9 são o lugar inicial do Pac-Man, o mesmo do posicoes.
 */
 let vidas = 3;
 
@@ -240,15 +239,12 @@ function perderVida() {
   if (vidas === 0) {
     // aqui vai entrar a página de fim de jogo, quando existir
   }
+  reiniciarPosicoes();
+}
 
-  const casas = document.getElementById("board").children;
-  const largura = mapa[0].length;
-  const pacman = posicoes.pacman;
+function reiniciarPosicoes() {
+  resetarPacManPosicao(); // Pac-Man: posição e desenho
 
-  casas[pacman.linha * largura + pacman.coluna].classList.remove("pacman");
-  pacman.linha = 14;
-  pacman.coluna = 9;
-  casas[pacman.linha * largura + pacman.coluna].classList.add("pacman");
   const fantasmas = ["blinky", "pinky", "inky", "clyde"];
   fantasmas.forEach((nome) => {
     posicoes[nome].linha = posicoesIniciais[nome].linha;

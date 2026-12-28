@@ -189,7 +189,8 @@ function moverPacMan(direcao) {
   }
   /*Se a colisao bloqueou ou resetou o pac-man, nao agenda deslize para a celula antiga*/
   if (pacmanBloqueado) return false;
-
+  //enquanto ele se move, come a bolinha da celula que ele entrou
+  comerBolinha(posicoes.pacman.linha, posicoes.pacman.coluna);
   /*Define o destino em pixels para deslizar em vez de teletransportar, so apos validar a colisao*/
   const centro = centroDaCelula(posicoes.pacman.linha, posicoes.pacman.coluna);
   pacMan.setDirection(direcao);
