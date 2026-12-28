@@ -225,10 +225,12 @@ function checarColisao() {
 }
 
 /*
+  let vidas define a quantidade inicial de vidas
   Tira uma vida (até chegar em 0) e leva o Pac-Man e os fantasmas de volta ao
   começo. Com 0 vidas o jogo continua, até existir a página de fim de jogo.
 */
 let vidas = 3;
+document.getElementById("lives").textContent = vidas;
 
 function perderVida() {
   if (vidas > 0) {

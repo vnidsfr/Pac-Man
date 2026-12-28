@@ -1,9 +1,9 @@
 // Tabela de angulos em radianos fora da classe para nao recriar o objeto a cada frame.
 const angulosDirecao = Object.freeze({
-  6: 0,
-  2: Math.PI / 2,
-  4: Math.PI,
-  8: -Math.PI / 2,
+  direita: 0,
+  baixo: Math.PI / 2,
+  esquerda: Math.PI,
+  cima: -Math.PI / 2,
   0: 0,
   1: Math.PI / 2,
   3: -Math.PI / 2,

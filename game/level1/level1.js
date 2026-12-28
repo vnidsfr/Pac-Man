@@ -65,14 +65,12 @@ const boardEl = document.getElementById("board");
 const pacmanCanvas = document.getElementById("pacmanCanvas");
 const pacmanCtx = pacmanCanvas ? pacmanCanvas.getContext("2d") : null;
 
-// Códigos numéricos de direção do Pac-Man (`6` direita, `2` baixo, `4` esquerda, `8` cima).
-// para evitar conflito com o objeto global 'direcoes' ( que usa nomes por texto);
-
+// Direção do Pac-Man 
 const DIRECOES_PACMAN = {
-  6: { linha: 0, coluna: 1 },
-  2: { linha: 1, coluna: 0 },
-  4: { linha: 0, coluna: -1 },
-  8: { linha: -1, coluna: 0 },
+  direita: { linha: 0, coluna: 1 },
+  baixo: { linha: 1, coluna: 0 },
+  esquerda: { linha: 0, coluna: -1 },
+  cima: { linha: -1, coluna: 0 },
 };
 
 /*Mantido em 'let ' porque o tamanho real da celula depende da largura do '#board'.*/
@@ -200,10 +198,10 @@ function moverPacMan(direcao) {
 
 /** Keyboard mapping for WASD controls to numeric direction codes. */
 const teclasADSW = {
-  d: 6,
-  s: 2,
-  a: 4,
-  w: 8,
+  d: "direita",
+  s: "baixo",
+  a: "esquerda",
+  w: "cima",
 };
 
 /*// Só previne o comportamento padrão (scroll) quando a tecla pertence ao controlo do jogo.*/
