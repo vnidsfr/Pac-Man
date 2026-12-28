@@ -163,3 +163,42 @@ header h1 {
   --cor: var(--cor-clyde);
 }
 
+/* TECLADO VIRTUAL: escondido no computador */
+#controles {
+  display: none;
+}
+
+/* pointer: coarse = tela usada com o dedo */
+@media (pointer: coarse) {
+  :root {
+    /* reserva mais altura para os botões: era 120px */
+    --quadrado: min(30px, calc(100vw / 19), calc((100dvh - 320px) / 20));
+  }
+
+  #controles {
+    display: grid;
+    grid-template-columns: repeat(3, 56px);
+    grid-template-rows: repeat(3, 56px);
+    grid-template-areas:
+      ".        cima  ."
+      "esquerda     .     direita"
+      ".        baixo  .";
+    gap: 8px;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  #controles button {
+    font-size: 20px;
+    color: var(--cor-destaque);
+    background-color: var(--cor-parede);
+    border: none;
+    border-radius: 12px;
+    touch-action: manipulation; /* evita zoom com toques rápidos */
+  }
+
+  #cima { grid-area: cima; }
+  #esquerda { grid-area: esquerda; }
+  #baixo { grid-area: baixo; }
+  #direita { grid-area: direita; }
+}
