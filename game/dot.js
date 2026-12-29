@@ -69,6 +69,16 @@ function pintarBigdot(lugar) {
   casa.classList.add("bigdot");
 }
 
+/* Devolve os lugares dos bigdots que ainda não foram comidos. */
+function listarBigdots() {
+  const casas = document.getElementById("board").children;
+
+  return listarBolinhas().filter((lugar) => {
+    const casa = casas[lugar.linha * mapa[0].length + lugar.coluna];
+    return casa.classList.contains("bigdot");
+  });
+}
+
 /*
   Sorteia lugares até juntar 5 que estejam longe uns dos outros (10) e do
   Pac-Man (5), pintando cada um que for aceito. Devolve a lista deles.

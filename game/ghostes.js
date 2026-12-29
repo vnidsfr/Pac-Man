@@ -156,6 +156,39 @@ function moverPerseguindo(nomeFantasma, alvo) {
   moverFantasma(nomeFantasma, direcao);
 }
 
+/* Alvo da Nebula: algumas casas à frente do Pac-Man. O bichão é traiçoeiro */
+function alvoEmboscada() {
+  const passo = direcoes[pacMan.direction];
+
+  // parado (no começo ou depois de morrer): vai direto nele
+  if (!passo) return posicoes.pacman;
+
+  return {
+    linha: posicoes.pacman.linha + passo.linha * 4,
+    coluna: posicoes.pacman.coluna + passo.coluna * 4,
+  };
+}
+
+/* Alvo do Netuno: guarda o bigdot mais perto do Pac-Man. */
+function alvoGuardiao() {
+  const bigdots = listarBigdots();
+
+  // sem bigdot para guardar, ou Pac-Man chegando perto dele: ataca
+  if (bigdots.length === 0) return posicoes.pacman;
+  if (distancia(posicoes.netuno, posicoes.pacman) <= 5) return posicoes.pacman;
+
+  let vigiado = bigdots[0];
+  bigdots.forEach((bigdot) => {
+    if (
+      distancia(bigdot, posicoes.pacman) < distancia(vigiado, posicoes.pacman)
+    ) {
+      vigiado = bigdot;
+    }
+  });
+
+  return vigiado;
+}
+
 /*
   Faz os fantasmas andarem sozinhos, um passo a cada "velocidade"
   milissegundos (menor = mais rápido). Chamar depois de criarPecas().
@@ -215,8 +248,10 @@ function iniciarFantasmas(velocidade) {
           alvo = posicoes.pacman;
         }
         moverPerseguindo(nome, alvo);
+      } else if (nome === "nebula") {
+        moverPerseguindo(nome, alvoEmboscada());
       } else {
-        moverAleatorio(nome);
+        moverPerseguindo(nome, alvoGuardiao());
       }
     });
     checarColisao();
