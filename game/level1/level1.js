@@ -65,7 +65,7 @@ const boardEl = document.getElementById("board");
 const pacmanCanvas = document.getElementById("pacmanCanvas");
 const pacmanCtx = pacmanCanvas ? pacmanCanvas.getContext("2d") : null;
 
-// Direção do Pac-Man 
+// Direção do Pac-Man
 const DIRECOES_PACMAN = {
   direita: { linha: 0, coluna: 1 },
   baixo: { linha: 1, coluna: 0 },
@@ -188,7 +188,11 @@ function moverPacMan(direcao) {
   /*Se a colisao bloqueou ou resetou o pac-man, nao agenda deslize para a celula antiga*/
   if (pacmanBloqueado) return false;
   //enquanto ele se move, come a bolinha da celula que ele entrou
-  comerBolinha(posicoes.pacman.linha, posicoes.pacman.coluna);
+  const comeu = comerBolinha(posicoes.pacman.linha, posicoes.pacman.coluna);
+
+  if (comeu) {
+    tocarSomBolinha(comeu === "bigdot" ? 392.0 : null);
+  }
   /*Define o destino em pixels para deslizar em vez de teletransportar, so apos validar a colisao*/
   const centro = centroDaCelula(posicoes.pacman.linha, posicoes.pacman.coluna);
   pacMan.setDirection(direcao);
@@ -196,12 +200,16 @@ function moverPacMan(direcao) {
   return true;
 }
 
-/** Keyboard mapping for WASD controls to numeric direction codes. */
+/** Keyboard mapping for WASD and arrows controls to numeric direction codes. */
 const teclasADSW = {
   d: "direita",
   s: "baixo",
   a: "esquerda",
   w: "cima",
+  arrowright: "direita",
+  arrowdown: "baixo",
+  arrowleft: "esquerda",
+  arrowup: "cima",
 };
 
 /*// Só previne o comportamento padrão (scroll) quando a tecla pertence ao controlo do jogo.*/
@@ -242,3 +250,59 @@ function animarPacMan() {
 requestAnimationFrame(
   animarPacMan,
 ); /*Inicia o loop continuo de animacao logo que o script carrega*/
+
+/*Frequencias em Hz de uma escala pentatonica usadas para gerar beats aleatorios*/
+/*quando o pac-man come uma bolinha sem depender de pastas de audio externos*/
+const NOTAS_BOLINHA = [523.25, 587.33, 659.25, 783.99, 880.0];
+
+/*Instancia reutilizavel do contexto de audio (cria apenas no primeiro uso).*/
+let audioCtx = null;
+
+/*Reproduz um som curto via Web Audio API  ao consumir uma bolinha 
+/*Frequencia em Hz para forcar uma nota especifica. Se omitida, escolhe um indice 
+aleatorio de 'NOTAS_BOLINHA'.*/
+
+function tocarSomBolinha(freqOverride = null) {
+  /*Obtem o constructor comparivel com o navegador e sai sem erro se nao existir*/
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+
+  /*Inicializa o AudioContext e o retoma se estiver suspenso*/
+  if (!audioCtx) audioCtx = new AudioCtx();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+
+  /*Sorteia um indice numerico para mapear uma nota da tabela e aplica o override se existir*/
+  const indice = Math.floor(Math.random() * NOTAS_BOLINHA.length);
+  const freq = freqOverride ?? NOTAS_BOLINHA[indice];
+
+  const agora = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  /*Onda triangular da um timbre curto e retro sem ser tao aspero como uma onda quadrada*/
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(freq, agora);
+  gain.gain.setValueAtTime(0.001, agora);
+  gain.gain.exponentialRampToValueAtTime(0.08, agora + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, agora + 0.08);
+
+  /*Liga oscilator -> ganho -> saida de audio e agenda inicio/stop.
+   */
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  osc.start(agora);
+  osc.stop(agora + 0.085);
+}
+
+/*Envolve moverPacMan para disparar  */
+/*tocarSomBolinha() sempre que o pac-man se move com sucesso*/
+
+const _moverPacManOriginal = moverPacMan;
+moverPacMan = function (direcao) {
+  const moved = _moverPacManOriginal(direcao);
+  if (moved) {
+    tocarSomBolinha();
+  }
+  return moved;
+};
