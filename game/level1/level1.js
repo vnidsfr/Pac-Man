@@ -2,7 +2,7 @@
   MAPA DA FASE 1: 20 linhas e 19 colunas. Para ler: mapa[linha][coluna], começando em 0.
 
   X = parede | . = bolinha | P = posição inicial do Pac-Man
-  V, R, C, L = onde os fantasmas começam (Blinky, Pinky, Inky e Clyde)
+  V, R, C, L = onde os fantasmas começam (Marte, Nebula, Netuno e Cometa)
 */
 const mapa = [
   "XXXXXXXXXXXXXXXXXXX",
@@ -37,10 +37,10 @@ const mapa = [
 const grade = mapa.map((l) => l.split(""));
 const posicoes = {
   pacman: { linha: 14, coluna: 9 },
-  blinky: { linha: 6, coluna: 7 },
-  pinky: { linha: 6, coluna: 8 },
-  inky: { linha: 6, coluna: 10 },
-  clyde: { linha: 6, coluna: 11 },
+  marte: { linha: 6, coluna: 7 },
+  nebula: { linha: 6, coluna: 8 },
+  netuno: { linha: 6, coluna: 10 },
+  cometa: { linha: 6, coluna: 11 },
 };
 const posicoesIniciais = structuredClone(posicoes);
 
@@ -49,7 +49,7 @@ const posicoesIniciais = structuredClone(posicoes);
   1. desenha o tabuleiro; 
   2. cria os fantasmas;
   3. coloca os fantasmas para andar (um passo a cada 300 ms). [a velocidade do pacman tem que ser igual]
-     O Blinky alterna entre ronda e perseguição, o Clyde persegue de longe e foge
+     O Marte alterna entre ronda e perseguição, o Cometa persegue de longe e foge
      de perto, e os outros dois andam ao acaso.
   4. coloca os 5 bigdots em cima de bolinhas sorteadas.
 */

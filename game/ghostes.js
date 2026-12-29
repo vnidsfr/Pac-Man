@@ -30,14 +30,32 @@ const contrarias = {
 const pecas = {};
 
 function criarPecas() {
-  const fantasmas = ["blinky", "pinky", "inky", "clyde"];
+  const fantasmas = ["marte", "nebula", "netuno", "cometa"];
 
   fantasmas.forEach((nome) => {
     const peca = document.createElement("div");
     peca.classList.add("peca", nome);
     document.getElementById("board").appendChild(peca);
     pecas[nome] = peca;
+    carregarDesenho(nome, peca);
     colocarPeca(peca, posicoes[nome].linha, posicoes[nome].coluna);
+  });
+}
+
+/*
+  Coloca o SVG (do desenhos.js) dentro da peça, para o CSS conseguir mexer nos
+  olhos e na boca.
+*/
+function carregarDesenho(nome, peca) {
+  peca.innerHTML = DESENHOS[nome];
+  peca.classList.add("com-desenho");
+}
+
+/* A boca morde quando o Pac-Man está a 4 quadrados ou menos. */
+function atualizarBocas() {
+  Object.keys(pecas).forEach((nome) => {
+    const perto = distancia(posicoes[nome], posicoes.pacman) <= 4;
+    pecas[nome].classList.toggle("perto", perto);
   });
 }
 
@@ -51,7 +69,7 @@ function colocarPeca(peca, linha, coluna) {
 
 /*
   Anda um quadrado na direção pedida, se lá não for parede: desliza a peça e
-  guarda a nova posição. Ex: moverFantasma("pinky", "cima")
+  guarda a nova posição. Ex: moverFantasma("nebula", "cima")
 */
 function moverFantasma(nomeFantasma, direcao) {
   const board = document.getElementById("board");
@@ -60,6 +78,7 @@ function moverFantasma(nomeFantasma, direcao) {
   const novaLinha = ghost.linha + direcoes[direcao].linha;
   if (grade[novaLinha][novaColuna] !== "X") {
     colocarPeca(pecas[nomeFantasma], novaLinha, novaColuna);
+    pecas[nomeFantasma].dataset.olhar = direcao;
     posicoes[nomeFantasma].coluna = novaColuna;
     posicoes[nomeFantasma].linha = novaLinha;
   }
@@ -143,19 +162,19 @@ function moverPerseguindo(nomeFantasma, alvo) {
 
   Saída: um por vez. espera diz quanto cada um aguarda desde o começo.
 
-  Blinky (vermelho): alterna entre dois modos, começando pela ronda.
+  Marte (vermelho): alterna entre dois modos, começando pela ronda.
   - ronda (10 segundos): vai para o canto de cima, à direita;
   - perseguição (15 segundos): vai atrás do Pac-Man.
-  O trocarModo() faz essa troca, e nessa hora o Blinky pode dar meia-volta.
+  O trocarModo() faz essa troca, e nessa hora o Marte pode dar meia-volta.
   Às vezes (0.1 = 1 a cada 10 passos) ele se distrai e anda ao acaso.
 
-  Clyde (laranja): a mais de 7 quadrados do Pac-Man, vai atrás dele. Mais perto
+  Cometa (laranja): a mais de 7 quadrados do Pac-Man, vai atrás dele. Mais perto
   que isso, vai para o canto de baixo, à esquerda.
 
-  Pinky e Inky: andam ao acaso.
+  Nebula e Netuno: andam ao acaso.
 */
 function iniciarFantasmas(velocidade) {
-  const fantasmas = ["blinky", "pinky", "inky", "clyde"];
+  const fantasmas = ["marte", "nebula", "netuno", "cometa"];
   fantasmas.forEach((nome) => {
     pecas[nome].style.transitionDuration = `${velocidade}ms`;
   });
@@ -167,20 +186,20 @@ function iniciarFantasmas(velocidade) {
     }
     setTimeout(() => {
       perseguindo = !perseguindo;
-      const blinky = posicoes.blinky;
-      blinky.ultimaDirecao = contrarias[blinky.ultimaDirecao];
+      const marte = posicoes.marte;
+      marte.ultimaDirecao = contrarias[marte.ultimaDirecao];
       trocarModo();
     }, tempo);
   }
   trocarModo();
-  const espera = { blinky: 0, pinky: 2000, inky: 3000, clyde: 5000 };
+  const espera = { marte: 0, nebula: 2000, netuno: 3000, cometa: 5000 };
   const inicio = Date.now();
   setInterval(() => {
     fantasmas.forEach((nome) => {
       if (Date.now() - inicio < espera[nome]) {
         return;
       }
-      if (nome === "blinky") {
+      if (nome === "marte") {
         let alvo = { linha: 1, coluna: 17 };
         if (perseguindo) {
           alvo = posicoes.pacman;
@@ -190,9 +209,9 @@ function iniciarFantasmas(velocidade) {
         } else {
           moverPerseguindo(nome, alvo);
         }
-      } else if (nome === "clyde") {
+      } else if (nome === "cometa") {
         let alvo = { linha: 18, coluna: 1 };
-        if (distancia(posicoes.clyde, posicoes.pacman) > 7) {
+        if (distancia(posicoes.cometa, posicoes.pacman) > 7) {
           alvo = posicoes.pacman;
         }
         moverPerseguindo(nome, alvo);
@@ -201,6 +220,7 @@ function iniciarFantasmas(velocidade) {
       }
     });
     checarColisao();
+    atualizarBocas();
   }, velocidade);
 }
 
@@ -210,7 +230,7 @@ function iniciarFantasmas(velocidade) {
   a cada passo dos fantasmas; o movimento do Pac-Man também deve chamar.
 */
 function checarColisao() {
-  const fantasmas = ["blinky", "pinky", "inky", "clyde"];
+  const fantasmas = ["marte", "nebula", "netuno", "cometa"];
 
   fantasmas.forEach((nome) => {
     const fantasma = posicoes[nome];
@@ -247,7 +267,7 @@ function perderVida() {
 function reiniciarPosicoes() {
   resetarPacManPosicao(); // Pac-Man: posição e desenho
 
-  const fantasmas = ["blinky", "pinky", "inky", "clyde"];
+  const fantasmas = ["marte", "nebula", "netuno", "cometa"];
   fantasmas.forEach((nome) => {
     posicoes[nome].linha = posicoesIniciais[nome].linha;
     posicoes[nome].coluna = posicoesIniciais[nome].coluna;

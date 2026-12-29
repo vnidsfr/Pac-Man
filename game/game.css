@@ -5,10 +5,6 @@
   --cor-destaque: rgb(246, 184, 30); /*amarelo: textos, bolinhas e pacman*/
   --cor-sombra: #d32f2f; /*vermelho: sombra do título*/
   --cor-pacman: #ffff00; /*amarelo: pacman*/
-  --cor-blinky: #ff0000; /*vermelho: fantasma blinky*/
-  --cor-pinky: #ffb8ff; /*rosa: fantasma pinky*/
-  --cor-inky: #00ffff; /*azul: fantasma inky*/
-  --cor-clyde: #ffb852; /*laranja: fantasma clyde*/
   --cor-dot: rgb(246, 184, 30);; /*amarelo: dot e bigdot*/
 
   /*tamanho de cada quadrado. min() usa o menor dos três valores:
@@ -125,8 +121,8 @@ header h1 {
   FANTASMAS
   .peca: peça solta por cima do tabuleiro, saindo do canto dele. Desliza quando
   muda de lugar; o tempo do deslize vem do ghostes.js (iniciarFantasmas).
-  .peca::after: o desenho, com o mesmo formato para os quatro.
-  .blinky, .pinky, .inky e .clyde: só escolhem a cor de cada um.
+  .peca::after: o desenho, com o tamanho é igual para os quatro.
+  .marte, .nebula, .netuno e .cometa: só escolhem a imagem de cada um.
 */
 .peca {
   position: absolute;
@@ -141,26 +137,73 @@ header h1 {
 
 .peca::after {
   content: "";
-  width: calc(var(--quadrado) * 0.95);
-  height: calc(var(--quadrado) * 0.95);
-  border-radius: 40%;
-  background-color: var(--cor);
+  /*um pouco maior que a casa, para os detalhes do alien aparecerem*/
+  width: calc(var(--quadrado) * 1.25);
+  height: calc(var(--quadrado) * 1.25);
+  flex-shrink: 0;
+  background: var(--imagem) center / contain no-repeat;
 }
 
-.blinky {
-  --cor: var(--cor-blinky);
+.marte {
+  --imagem: url("../medias/alien-marte.svg");
 }
 
-.pinky {
-  --cor: var(--cor-pinky);
+.nebula {
+  --imagem: url("../medias/alien-nebula.svg");
 }
 
-.inky {
-  --cor: var(--cor-inky);
+.netuno {
+  --imagem: url("../medias/alien-netuno.svg");
 }
 
-.clyde {
-  --cor: var(--cor-clyde);
+.cometa {
+  --imagem: url("../medias/alien-cometa.svg");
+}
+
+/* com o SVG dentro da peça, a imagem de fundo não é mais necessária */
+.peca.com-desenho::after {
+  display: none;
+}
+
+.peca svg {
+  width: calc(var(--quadrado) * 1.35);
+  height: calc(var(--quadrado) * 1.35);
+  flex-shrink: 0;
+}
+
+/* OLHAR: a íris vai para o lado em que o alien anda */
+.peca .iris {
+  transition: transform 0.15s;
+}
+.peca[data-olhar="cima"] .iris {
+  transform: translate(0, -4px);
+}
+.peca[data-olhar="baixo"] .iris {
+  transform: translate(0, 3px);
+}
+.peca[data-olhar="esquerda"] .iris {
+  transform: translate(-4px, 0);
+}
+.peca[data-olhar="direita"] .iris {
+  transform: translate(4px, 0);
+}
+
+/* BOCA: troca para a boca que morde quando o Pac-Man está perto */
+.peca.perto .boca-fechada {
+  display: none;
+}
+.peca.perto .boca-aberta {
+  display: inline;
+  transform-origin: 50px 55px;
+  animation: morder 0.25s ease-in-out infinite alternate;
+}
+@keyframes morder {
+  from {
+    transform: scaleY(0.3);
+  }
+  to {
+    transform: scaleY(1.15);
+  }
 }
 
 /* TECLADO VIRTUAL: escondido no computador */
