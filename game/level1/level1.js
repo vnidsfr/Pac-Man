@@ -295,8 +295,7 @@ function tocarSomBolinha(freqOverride = null) {
   osc.stop(agora + 0.085);
 }
 
-/*Envolve moverPacMan para disparar  */
-/*tocarSomBolinha() sempre que o pac-man se move com sucesso*/
+/*Wrapper de fallback em torno de moverPacMan para tocar o som da bolinha em cada passo valido*/
 
 const _moverPacManOriginal = moverPacMan;
 moverPacMan = function (direcao) {
@@ -306,3 +305,39 @@ moverPacMan = function (direcao) {
   }
   return moved;
 };
+
+/*Lista de faixas de fundo (se quiser pode adicionar alguma outra)*/
+const FAIXAS_MUSICA = [
+  encodeURI("./Elevator Music Kevin MacLeod Background Music HD.mp3"),
+];
+
+/*Reproduzir dedicado a musica de fundo em loop, com volume baixo para nao abafar os efeitos*/
+const musicaFundo = new Audio();
+musicaFundo.loop = true;
+musicaFundo.volume = 0.25;
+
+/*Evita iniciar a reproducao mais do que uma vez na mesma sesh*/
+let musicaIniciada = false;
+
+/*Escolhe uma faixa aleatoria de FAIXAS_MUSICA  e atribui-a ao elemento de audio*/
+function escolherMusicaAleatoria() {
+  if (!FAIXAS_MUSICA.length) return;
+  const indice = Math.floor(Math.random() * FAIXAS_MUSICA.length);
+  musicaFundo.src = FAIXAS_MUSICA[indice];
+}
+
+/*Inicia a musica do primerio gesto do utilizador, repoe a flag se o navegador bloquear*/
+function iniciarMusicaFundo() {
+  if (musicaIniciada || !musicaFundo.src) return;
+  musicaIniciada = true;
+
+  musicaFundo.play().catch(() => {
+    musicaIniciada = false;
+  });
+}
+
+/*Pre-selecionado uma faixa ao carregar e desbloquiea o audio na na primeira tecla ou clique*/
+escolherMusicaAleatoria();
+
+window.addEventListener("keydown", iniciarMusicaFundo, { once: true });
+window.addEventListener("pointerdown", iniciarMusicaFundo, { once: true });
