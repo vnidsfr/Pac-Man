@@ -1,3 +1,8 @@
+/*
+  TECLADO VIRTUAL (serve para todas as fases)
+  Cria os botões de direção para o celular. Cada toque anda uma casa, usando o
+  moverPacMan(). O CSS esconde os botões no computador.
+*/
 function criarControles() {
   const botoes = [
     { nome: "Cima", simbolo: "▲", direcao: "cima" },

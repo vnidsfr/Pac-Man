@@ -1,8 +1,34 @@
-/*
-  FANTASMAS (serve para todas as fases)
+/* FANTASMAS (serve para todas as fases)
 
   Aqui ficam o desenho, o movimento, a colisão e as vidas.
+*/
 
+/*
+  GUIA DE DIFICULDADE (mude um valor por vez e teste)
+
+  FUNÇÃO iniciarFantasmas
+  - perseguição do Marte   -> tempo = 15000      menor = mais fácil
+  - ronda do Marte         -> tempo = 10000      maior = mais fácil
+  - saída da base          -> const espera       maior = mais fácil
+  - distração do Marte     -> Math.random()      maior = mais fácil
+  - Cometa desiste         -> > 7                maior = mais fácil
+
+  FUNÇÃO alvoEmboscada (Nebula)
+  - casas à frente         -> * 4 (os dois)      testar 0 a 6 (0 = só segue)
+
+  FUNÇÃO alvoCerco (Netuno)
+  - ponto à frente         -> * 2 (os dois)      menor = cerco mais apertado
+
+  FORA DE FUNÇÃO
+  - vidas                  -> let vidas          maior = mais fácil
+  - velocidade dos aliens  -> iniciarFantasmas(300), no level1.js
+                              maior = mais lentos = mais fácil
+
+  NO dot.js, FUNÇÃO colocarBigdots
+  - quantidade de bigdots  -> length < 5         só pesa com o modo amedrontado
+*/
+
+/*
   direcoes: quanto somar na linha e na coluna para andar um quadrado.
   A linha 0 é a mais alta, então diminuir a linha faz o fantasma subir.
   contrarias: o caminho de volta de cada direção.
@@ -57,6 +83,39 @@ function atualizarBocas() {
     const perto = distancia(posicoes[nome], posicoes.pacman) <= 4;
     pecas[nome].classList.toggle("perto", perto);
   });
+}
+
+let timerMedo = null;
+
+/* Deixa os quatro com medo por 8 segundos. */
+function amedrontarAliens() {
+  Object.values(pecas).forEach((peca) => peca.classList.add("amedrontado"));
+  clearTimeout(timerMedo); // outro bigdot recomeça a contagem
+  timerMedo = setTimeout(acalmarAliens, 8000);
+}
+
+/* Volta todos ao normal. */
+function acalmarAliens() {
+  Object.values(pecas).forEach((peca) => peca.classList.remove("amedrontado"));
+}
+
+let comidos = 0; // quantos foram comidos com o bigdot atual
+
+/* Alien comido: soma os pontos, volta para a base e some por 3 segundos. */
+function comerAlien(nome) {
+  comidos = comidos + 1;
+  pontos = pontos + 100 * 2 ** comidos; // 200, 400, 800, 1600
+  document.getElementById("score").textContent = pontos;
+
+  const peca = pecas[nome];
+  peca.classList.remove("amedrontado");
+  peca.classList.add("sumido");
+
+  posicoes[nome].linha = posicoesIniciais[nome].linha;
+  posicoes[nome].coluna = posicoesIniciais[nome].coluna;
+  colocarPeca(peca, posicoes[nome].linha, posicoes[nome].coluna);
+
+  setTimeout(() => peca.classList.remove("sumido"), 3000);
 }
 
 /*
@@ -156,6 +215,24 @@ function moverPerseguindo(nomeFantasma, alvo) {
   moverFantasma(nomeFantasma, direcao);
 }
 
+/* Para fuga dos aliens, aqui ele escolhe a direção que deixa mais longe do Pac-Man */
+function moverFugindo(nomeFantasma) {
+  const ghost = posicoes[nomeFantasma];
+  const opcoes = direcoesPossiveis(ghost);
+  let direcao = opcoes[0];
+
+  opcoes.forEach((opcao) => {
+    const nova = distancia(casaVizinha(ghost, opcao), posicoes.pacman);
+    const atual = distancia(casaVizinha(ghost, direcao), posicoes.pacman);
+    if (nova > atual) {
+      direcao = opcao;
+    }
+  });
+
+  ghost.ultimaDirecao = direcao;
+  moverFantasma(nomeFantasma, direcao);
+}
+
 /* Alvo da Nebula: algumas casas à frente do Pac-Man. O bichão é traiçoeiro */
 function alvoEmboscada() {
   const passo = direcoes[pacMan.direction];
@@ -169,24 +246,23 @@ function alvoEmboscada() {
   };
 }
 
-/* Alvo do Netuno: guarda o bigdot mais perto do Pac-Man. */
-function alvoGuardiao() {
-  const bigdots = listarBigdots();
+/*
+  Alvo do Netuno: cerca o Pac-Man junto com o Marte. Pega um ponto 2 casas à
+  frente do Pac-Man e espelha o Marte do outro lado desse ponto.
+*/
+function alvoCerco() {
+  // parado, não há "à frente": usa a própria casa do Pac-Man
+  const passo = direcoes[pacMan.direction] || { linha: 0, coluna: 0 };
 
-  // sem bigdot para guardar, ou Pac-Man chegando perto dele: ataca
-  if (bigdots.length === 0) return posicoes.pacman;
-  if (distancia(posicoes.netuno, posicoes.pacman) <= 5) return posicoes.pacman;
+  const ponto = {
+    linha: posicoes.pacman.linha + passo.linha * 2,
+    coluna: posicoes.pacman.coluna + passo.coluna * 2,
+  };
 
-  let vigiado = bigdots[0];
-  bigdots.forEach((bigdot) => {
-    if (
-      distancia(bigdot, posicoes.pacman) < distancia(vigiado, posicoes.pacman)
-    ) {
-      vigiado = bigdot;
-    }
-  });
-
-  return vigiado;
+  return {
+    linha: ponto.linha + (ponto.linha - posicoes.marte.linha),
+    coluna: ponto.coluna + (ponto.coluna - posicoes.marte.coluna),
+  };
 }
 
 /*
@@ -204,7 +280,9 @@ function alvoGuardiao() {
   Cometa (laranja): a mais de 7 quadrados do Pac-Man, vai atrás dele. Mais perto
   que isso, vai para o canto de baixo, à esquerda.
 
-  Nebula e Netuno: andam ao acaso.
+  Nebula: emboscada, mira 4 casas à frente do Pac-Man.
+
+  Netuno: cerca o Pac-Man pelo lado oposto ao Marte.
 */
 function iniciarFantasmas(velocidade) {
   const fantasmas = ["marte", "nebula", "netuno", "cometa"];
@@ -212,6 +290,7 @@ function iniciarFantasmas(velocidade) {
     pecas[nome].style.transitionDuration = `${velocidade}ms`;
   });
   let perseguindo = false;
+
   function trocarModo() {
     let tempo = 10000;
     if (perseguindo) {
@@ -219,31 +298,48 @@ function iniciarFantasmas(velocidade) {
     }
     setTimeout(() => {
       perseguindo = !perseguindo;
-      const marte = posicoes.marte;
-      marte.ultimaDirecao = contrarias[marte.ultimaDirecao];
+      fantasmas.forEach((nome) => {
+        const alien = posicoes[nome];
+        alien.ultimaDirecao = contrarias[alien.ultimaDirecao];
+      });
       trocarModo();
     }, tempo);
   }
   trocarModo();
   const espera = { marte: 0, nebula: 2000, netuno: 3000, cometa: 5000 };
   const inicio = Date.now();
+  const cantos = {
+    marte: { linha: 1, coluna: 17 },
+    nebula: { linha: 1, coluna: 1 },
+    netuno: { linha: 18, coluna: 17 },
+    cometa: { linha: 18, coluna: 1 },
+  };
   setInterval(() => {
     fantasmas.forEach((nome) => {
-      if (Date.now() - inicio < espera[nome]) {
+      if (
+        Date.now() - inicio < espera[nome] ||
+        pecas[nome].classList.contains("sumido")
+      ) {
+        return;
+      }
+      // alien com medo, fugir vale mais que ronda ou perseguição
+      if (pecas[nome].classList.contains("amedrontado")) {
+        moverFugindo(nome);
+        return;
+      }
+      // ronda: cada um vai para o seu canto e dá um respiro ao Pac-Man
+      if (!perseguindo) {
+        moverPerseguindo(nome, cantos[nome]);
         return;
       }
       if (nome === "marte") {
-        let alvo = { linha: 1, coluna: 17 };
-        if (perseguindo) {
-          alvo = posicoes.pacman;
-        }
         if (Math.random() < 0.1) {
           moverAleatorio(nome);
         } else {
-          moverPerseguindo(nome, alvo);
+          moverPerseguindo(nome, posicoes.pacman);
         }
       } else if (nome === "cometa") {
-        let alvo = { linha: 18, coluna: 1 };
+        let alvo = cantos.cometa;
         if (distancia(posicoes.cometa, posicoes.pacman) > 7) {
           alvo = posicoes.pacman;
         }
@@ -251,7 +347,7 @@ function iniciarFantasmas(velocidade) {
       } else if (nome === "nebula") {
         moverPerseguindo(nome, alvoEmboscada());
       } else {
-        moverPerseguindo(nome, alvoGuardiao());
+        moverPerseguindo(nome, alvoCerco());
       }
     });
     checarColisao();
@@ -269,12 +365,18 @@ function checarColisao() {
 
   fantasmas.forEach((nome) => {
     const fantasma = posicoes[nome];
+    const peca = pecas[nome];
+    if (peca.classList.contains("sumido")) return; // já foi comido
+
     if (
       fantasma.linha === posicoes.pacman.linha &&
       fantasma.coluna === posicoes.pacman.coluna
     ) {
-      console.log("bateu no " + nome); //informação interna
-      perderVida();
+      if (peca.classList.contains("amedrontado")) {
+        comerAlien(nome);
+      } else {
+        perderVida();
+      }
     }
   });
 }
@@ -298,7 +400,7 @@ function perderVida() {
   }
   reiniciarPosicoes();
 }
-
+/* Volta o Pac-Man arrependido e os quatro aliens para os lugares iniciais. */
 function reiniciarPosicoes() {
   resetarPacManPosicao(); // Pac-Man: posição e desenho
 

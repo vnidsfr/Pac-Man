@@ -206,6 +206,23 @@ header h1 {
   }
 }
 
+/* AMEDRONTADOS: esconde o desenho normal e mostra a imagem com medo */
+.peca.amedrontado svg {
+  display: none;
+}
+.peca.com-desenho.amedrontado::after {
+  display: block;
+}
+.marte.amedrontado  { --imagem: url("../medias/alien-marte-medo.svg"); }
+.nebula.amedrontado { --imagem: url("../medias/alien-nebula-medo.svg"); }
+.netuno.amedrontado { --imagem: url("../medias/alien-netuno-medo.svg"); }
+.cometa.amedrontado { --imagem: url("../medias/alien-cometa-medo.svg"); }
+
+/* comido: invisível enquanto espera na base */
+.peca.sumido {
+  opacity: 0;
+}
+
 /* TECLADO VIRTUAL: escondido no computador */
 #controles {
   display: none;

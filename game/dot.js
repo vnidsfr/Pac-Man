@@ -6,7 +6,6 @@
   de criarTabuleiro(mapa).
 */
 
-
 /*
   Percorre o mapa inteiro e devolve a lista dos lugares com bolinha (".").
   Cada lugar é um objeto com linha e coluna.
@@ -87,7 +86,10 @@ function colocarBigdots() {
   const escolhidos = [];
   while (escolhidos.length < 5) {
     const lugar = sortearBigdot();
-    if (estaLonge(lugar, escolhidos)&& distancia(lugar, posicoes.pacman) >= 5) {
+    if (
+      estaLonge(lugar, escolhidos) &&
+      distancia(lugar, posicoes.pacman) >= 5
+    ) {
       escolhidos.push(lugar);
       pintarBigdot(lugar);
     }
@@ -108,6 +110,7 @@ function comerBolinha(linha, coluna) {
 
   if (casa.classList.contains("bigdot")) {
     pontos = pontos + 100;
+    amedrontarAliens();
   } else if (casa.classList.contains("dot")) {
     pontos = pontos + 10;
   }
