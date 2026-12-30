@@ -341,3 +341,48 @@ escolherMusicaAleatoria();
 
 window.addEventListener("keydown", iniciarMusicaFundo, { once: true });
 window.addEventListener("pointerdown", iniciarMusicaFundo, { once: true });
+
+/*Flag para impedir que a transicao de Game Over dispare mais do que uma vez na mesma ronda*/
+let gameOverAcionado = false;
+/*Guarda o ID do timer para evitar duplicacoes se algo tentar chamar de novo*/
+let gameOverTimeout = null;
+
+function tocarSomGameOver() {
+  /*Adicionando som para o game Over*/
+  const som = new Audio(encodeURI("../../medias/Game Over sound effect.mp3"));
+  som.volume = 0.6;
+  /*Inicia a reproducao do audio e ignora silenciosamente se o nevagador bloqueare o autoplay*/
+  som.play().catch(() => {});
+  return som;
+}
+
+function irParaGameOver(pontosAtuais = 0) {
+  /*Se ja foi acionado, sai logo para evitar loops ou redirecionametnos duplicados*/
+  if (gameOverAcionado) return;
+  gameOverAcionado = true;
+
+  /*Bloqueia o movimento do Pac-man e os fantasmas, e pausa a musica de fundo*/
+  bloquearMovimentoPacMan(true);
+  if (typeof pararFantasmas === "function") {
+    pararFantasmas();
+  }
+  musicaFundo.pause();
+
+  /*Le o recorde guardado no browser (0 se ainda nao existir) e calcula o maior valor*/
+  const bestAtual = Number(localStorage.getItem("bestScore") || 0);
+  const novoBest = Math.max(bestAtual, Number(pontosAtuais) || 0);
+
+  /*Persiste ja a pontuacao e  o recorde antes do delay de 5s */
+  localStorage.setItem("lastScore", String(pontosAtuais));
+  localStorage.setItem("bestScore", String(novoBest));
+
+  /*Dispara o som de Game Over*/
+  const somGameOver = tocarSomGameOver();
+
+  /*Espera 5s antes de mudar de pagina;*/
+  clearTimeout(gameOverTimeout);
+  gameOverTimeout = setTimeout(() => {
+    somGameOver.pause();
+    window.location.href = "../../gameOver/gameOver.html";
+  }, 5000);
+}

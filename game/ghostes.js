@@ -289,14 +289,28 @@ function iniciarFantasmas(velocidade) {
   fantasmas.forEach((nome) => {
     pecas[nome].style.transitionDuration = `${velocidade}ms`;
   });
+
+  if (intervaloFantasmasId !== null) {
+    clearInterval(intervaloFantasmasId);
+    intervaloFantasmasId = null;
+  }
+  if (timerModo !== null) {
+    clearTimeout(timerModo);
+    timerModo = null;
+  }
+
+  fantasmasBloqueados = false;
   let perseguindo = false;
 
   function trocarModo() {
+    if (fantasmasBloqueados) return;
     let tempo = 10000;
     if (perseguindo) {
       tempo = 15000;
     }
-    setTimeout(() => {
+
+    timerModo = setTimeout(() => {
+      if (fantasmasBloqueados) return;
       perseguindo = !perseguindo;
       fantasmas.forEach((nome) => {
         const alien = posicoes[nome];
@@ -306,6 +320,7 @@ function iniciarFantasmas(velocidade) {
     }, tempo);
   }
   trocarModo();
+
   const espera = { marte: 0, nebula: 2000, netuno: 3000, cometa: 5000 };
   const inicio = Date.now();
   const cantos = {
@@ -314,7 +329,9 @@ function iniciarFantasmas(velocidade) {
     netuno: { linha: 18, coluna: 17 },
     cometa: { linha: 18, coluna: 1 },
   };
-  setInterval(() => {
+
+  intervaloFantasmasId = setInterval(() => {
+    if (fantasmasBloqueados) return;
     fantasmas.forEach((nome) => {
       if (
         Date.now() - inicio < espera[nome] ||
@@ -361,6 +378,7 @@ function iniciarFantasmas(velocidade) {
   a cada passo dos fantasmas; o movimento do Pac-Man também deve chamar.
 */
 function checarColisao() {
+  if (fantasmasBloqueados) return;
   const fantasmas = ["marte", "nebula", "netuno", "cometa"];
 
   fantasmas.forEach((nome) => {
@@ -382,9 +400,9 @@ function checarColisao() {
 }
 
 /*
-  let vidas define a quantidade inicial de vidas
-  Tira uma vida (até chegar em 0) e leva o Pac-Man e os fantasmas de volta ao
-  começo. Com 0 vidas o jogo continua, até existir a página de fim de jogo.
+  let vidas define a quantidade inicial de vidas 
+  Tira uma vida ate chegar a zero e leva o Pac-Man e os fantasmas de volta ao comeco.  
+  Com 0 vidas redireciona para a pagina de game over
 */
 let vidas = 3;
 document.getElementById("lives").textContent = vidas;
@@ -396,7 +414,22 @@ function perderVida() {
   }
 
   if (vidas === 0) {
-    // aqui vai entrar a página de fim de jogo, quando existir
+    // aqui vai entrar a página de fim de jogo
+    /*// Lê o texto atual do HUD (#score) e tenta convertê-lo para número (NaN se vazio ou inválido).*/
+    const pontosDOM = Number(document.getElementById("score")?.textContent);
+    /*Usa o valor do DOM se for um numero infinito; senao recorre a variavel global 'pontos'; por fim, 0*/
+    const pontosFinais = Number.isFinite(pontosDOM)
+      ? pontosDOM
+      : typeof pontos === "number"
+        ? pontos
+        : 0;
+
+    /*Garante que a funcao definida no level1.js existe antes de a invocar*/
+    if (typeof irParaGameOver === "function") {
+      /*Grava lastScore/bestScore no localStorage e redireciona para gameOver.html*/
+      irParaGameOver(pontosFinais);
+      return;
+    }
   }
   reiniciarPosicoes();
 }
@@ -410,4 +443,31 @@ function reiniciarPosicoes() {
     posicoes[nome].coluna = posicoesIniciais[nome].coluna;
     colocarPeca(pecas[nome], posicoes[nome].linha, posicoes[nome].coluna);
   });
+}
+
+/*Bloqueia o movimento e as colisoes dos fantasmas quando o jog termina*/
+let fantasmasBloqueados = false;
+/*Guarda o ID do setInverval dos fantasmas para cancelar o loop do game Over*/
+let intervaloFantasmasId = null;
+/* Guarda o ID do setTimeout de troca de modo (ronda/perseguicao)*/
+let timerModo = null;
+
+/*Congela os fantasmas e limpa todos os timers ativados para nao mexerem  apos o Game Over*/
+function pararFantasmas() {
+  fantasmasBloqueados = true;
+
+  if (intervaloFantasmasId !== null) {
+    clearInterval(intervaloFantasmasId);
+    intervaloFantasmasId = null;
+  }
+
+  if (timerModo !== null) {
+    clearTimeout(timerModo);
+    timerModo = null;
+  }
+
+  if (timerMedo !== null) {
+    clearTimeout(timerMedo);
+    timerMedo = null;
+  }
 }
