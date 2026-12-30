@@ -9,6 +9,7 @@ body {
   min-height: 100dvh; /*para nao cortar em telas pequenas*/
   margin: 0;
   padding: 0;
+  overflow-x: hidden; /*Evita scroll horizontal no telefone*/
 }
 h1 {
   color: rgb(246, 184, 30);
@@ -104,11 +105,13 @@ kbd {
     padding: 16px;
     gap: 12px;
     text-align: center;
+    justify-content: flex-start;
   }
 
   h1 {
     font-size: clamp(18px, 6vw, 28px);
     line-height: 1.4;
+    margin: 0;
   }
 
   h2 {
@@ -118,7 +121,7 @@ kbd {
 
   p,
   #h2bestscore {
-    margin-bottom: 20px;
+    margin-bottom: 12px;
   }
 
   #computer {
@@ -137,5 +140,9 @@ kbd {
     margin-top: 8px;
     font-size: 20px;
     padding: 12px 20px;
+  }
+
+  .grid {
+    margin-bottom: 16px;
   }
 }
