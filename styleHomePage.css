@@ -6,7 +6,7 @@ body {
   background-color: rgba(10, 7, 67, 1);
   font-family: "Press Start 2P", system-ui; /*When styling use this font*/
   gap: 16px;
-  height: 100dvh;
+  min-height: 100dvh; /*para nao cortar em telas pequenas*/
   margin: 0;
   padding: 0;
 }
@@ -42,7 +42,7 @@ h2 {
   font-size: 20px;
   font-weight: lighter;
   text-transform: uppercase;
-  text-shadow: 1px 1 px 0 rgba(239, 0, 0, 1);
+  text-shadow: 1px 1px 0 rgba(239, 0, 0, 1);
 }
 /* Hides touch-screen swipe instructions on desktop screens by default*/
 #mobile {
@@ -84,12 +84,58 @@ kbd {
 .grid {
   display: flex;
   flex-wrap: wrap;
-  width: 560px;
-  height: 560px;
-  margin-bottom: 80px;
+  width: min(
+    560px,
+    90vw
+  ); /* Escolhe o menor valor entre 560px (desktop) e 90% de largura do display de um celular*/
+  aspect-ratio: 1 / 1;
+  margin-bottom: clamp(24px, 8vw, 80px);
 }
-/*Indiviaul grid cell dimentions(reference)*/
+/*Ajusta o divisor conforme o número real de colunas do mapa*/
 .grid div {
-  width: 32px;
-  height: 32px;
+  width: calc(100% / 17.5);
+  height: calc(100% / 17.5);
+}
+
+/* Ajustes para celular sem mexer no layout base do deskto*/
+
+@media (max-width: 600px) {
+  body {
+    padding: 16px;
+    gap: 12px;
+    text-align: center;
+  }
+
+  h1 {
+    font-size: clamp(18px, 6vw, 28px);
+    line-height: 1.4;
+  }
+
+  h2 {
+    margin: 0 auto 8px auto;
+    font-size: clamp(14px, 4.5vw, 20px);
+  }
+
+  p,
+  #h2bestscore {
+    margin-bottom: 20px;
+  }
+
+  #computer {
+    display: none;
+  }
+
+  #mobile {
+    display: block;
+    color: rgb(246, 184, 30);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  #play {
+    position: static; /* Evita sobreposição em ecrãs curtos */
+    margin-top: 8px;
+    font-size: 20px;
+    padding: 12px 20px;
+  }
 }
