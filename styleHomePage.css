@@ -69,9 +69,15 @@ kbd {
 
 #play:hover,
 .hover-text:focus-visible {
+  background-color: #ff3b30;
+  color: #ffffff;
+  transform: translateY(-5px);
+  box-shadow: 0 10px 0 #6e140e;
+  /*
   background: red;
   transform: translateY(-5px);
   animation-fill-mode: forwards;
+  */
 }
 
 /*Individual grid cell dimensions for the game(reference)*/

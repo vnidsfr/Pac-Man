@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Istok+Web:ital,wght@0,400;0,700;1,400;1,700&family=Press+Start+2P&family=Roboto:ital,wght@0,100..900;1,100..900&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="gameOver.css" />
+    <title>Pac-Man</title>
+  </head>
+  <body>
+    <!-- Card principal do Game Over -->
+    <main class="go-card" role="dialog" aria-labelledby="go-title">
+      <!-- Titulo em duas linhas para manter a proporcao vertical do layout-->
+
+      <h1 id="go-title">Game<br />Over</h1>
+      <img
+        src="../medias/icons8-pacman-48.png"
+        alt="Pacman icon"
+        width="48"
+        height="48"
+        id="logo"
+      />
+
+      <!--Mensagem curta de derrota-->
+
+      <p id="go-message">You lost, Try again!</p>
+
+      <button id="restart" type="button">restart</button>
+
+      <h2 id="h2bestscore">Your best score: <span id="bestScore">0</span></h2>
+    </main>
+  </body>
+</html>
